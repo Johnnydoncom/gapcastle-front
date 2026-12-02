@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { AppProviders } from "./providers";
 import { SITE } from "@/lib/site";
 import { BASE_OPEN_GRAPH } from "@/lib/seo";
+import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -44,6 +45,12 @@ export const metadata: Metadata = {
   ],
   openGraph: { ...BASE_OPEN_GRAPH, url: "/", title: SITE.title, description: SITE.description },
   twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
+  // Installed-app (PWA) chrome. The manifest itself is app/manifest.ts.
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+  icons: {
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
   robots: {
     index: true,
     follow: true,
@@ -54,6 +61,8 @@ export const metadata: Metadata = {
 // `cover` lets the phone tab bar sit behind the home indicator, using the
 // safe-area insets to keep its content clear of it.
 export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
   viewportFit: "cover",
   themeColor: "#ffffff",
 };
@@ -70,6 +79,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <AppProviders>{children}</AppProviders>
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

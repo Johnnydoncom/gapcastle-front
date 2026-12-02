@@ -15,9 +15,9 @@ export const SITE = {
   tagline: "Your bridge to financial gap",
   title: "Gap Castle — Pay Bills, Buy Airtime & Data, Get Quick Loans in Nigeria",
   description:
-    "Pay airtime, data, cable TV, electricity, internet, education and insurance bills in Nigeria in seconds, earn cashback on every payment, and access quick loans with Gap Castle, a registered money lender in Ikeja, Lagos.",
+    "Pay airtime, data, cable TV, electricity, internet, education and insurance bills in Nigeria in seconds, earn cashback on eligible payments, and access quick loans with Gap Castle, a registered money lender in Ikeja, Lagos.",
   foundingYear: "2020",
-  email: "support@gapcastle.com",
+  email: "pay@gapcastle.com",
   phone: {
     display: "+234 201 887 6442",
     e164: "+2342018876442",

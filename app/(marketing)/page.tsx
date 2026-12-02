@@ -37,7 +37,7 @@ const features = [
   { icon: CreditCard, title: "Multiple Payment Options", text: "Pay with cards, bank transfer, or wallet balance — whichever fits your moment." },
   { icon: Sparkles, title: "User-Friendly Interface", text: "Designed for everyone. Pay any bill in three taps, no banking jargon." },
   { icon: Clock, title: "24/7 Availability", text: "Bills don't keep office hours. Neither do we. Pay anytime, day or night." },
-  { icon: Gift, title: "Amazing Cashback", text: "Earn cashback on transactions. Real money, instantly credited." },
+  { icon: Gift, title: "Amazing Cashback", text: "Earn cashback on eligible payments, credited to your rewards balance." },
   { icon: Bolt, title: "Instant Recharge", text: "Most transactions confirm in under 5 seconds. Your service is back up immediately." },
 ];
 
@@ -46,7 +46,7 @@ const steps = [
   { n: "02", title: "Fund your wallet", text: "Top up via card or bank transfer. Or pay one-off without funding at all." },
   { n: "03", title: "Pick a service", text: "Airtime, data, electricity, cable TV, education — all major billers in one place." },
   { n: "04", title: "Enter biller details", text: "Phone number, meter number, smartcard ID — we auto-detect your network and provider." },
-  { n: "05", title: "Confirm with PIN", text: "Review and approve. Your bill is paid and cashback lands in your wallet." },
+  { n: "05", title: "Confirm with PIN", text: "Review and approve. Your bill is paid, and any cashback lands in your rewards balance." },
   { n: "06", title: "Track everything", text: "Receipts, history, and rewards in one dashboard. Re-pay any bill in one tap." },
 ];
 
@@ -88,7 +88,7 @@ export default function Landing() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-success animate-ping opacity-75" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
               </span>
-              Earn cashback on every transaction
+              Earn cashback on eligible payments
               <ArrowUpRight className="h-3 w-3 opacity-60" />
             </div>
 
@@ -97,7 +97,7 @@ export default function Landing() {
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
               Your bridge to financial gap. Pay airtime, data, cable TV, electricity, internet,
-              education and insurance bills in seconds — and earn cashback on every payment.
+              education and insurance bills in seconds — and earn cashback on eligible payments.
             </p>
 
             <div className="flex flex-wrap gap-3">
@@ -226,7 +226,7 @@ export default function Landing() {
                 </div>
                 <div>
                   <p className="text-[11px] font-semibold leading-tight">Payment successful</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">+₦105 cashback</p>
+                  <p className="text-[10px] text-muted-foreground leading-tight">Cashback earned</p>
                 </div>
               </div>
 
@@ -348,7 +348,7 @@ export default function Landing() {
           <div className="relative grid gap-6 lg:grid-cols-2 lg:items-center">
             <div>
               <h3 className="text-3xl font-bold md:text-4xl">Ready to bridge the gap?</h3>
-              <p className="mt-3 max-w-lg opacity-90">Join 10,000+ Nigerians paying bills smarter, faster and with rewards on every transaction.</p>
+              <p className="mt-3 max-w-lg opacity-90">Join 10,000+ Nigerians paying bills smarter and faster, with rewards on eligible payments.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <Link href="/signup"><Button size="lg" variant="secondary" className="gap-2">Create free account <ArrowRight className="h-4 w-4" /></Button></Link>

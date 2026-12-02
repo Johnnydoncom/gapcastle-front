@@ -31,7 +31,7 @@ export function ServiceSidebar({ category, onAutofill }: ServiceSidebarProps) {
             <span className="font-bold text-yellow-300 text-sm tracking-wider uppercase">Cashback Active</span>
           </div>
           <h3 className="mt-3 text-xl font-extrabold leading-tight">
-            Earn up to 1.5% instant cashback
+            Earn cashback on eligible payments
           </h3>
           <p className="mt-2 text-sm text-indigo-100 opacity-90">
             Every time you pay a bill or buy data, we drop instant cash directly into your wallet.

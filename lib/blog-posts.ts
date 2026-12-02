@@ -30,11 +30,11 @@ export const BLOG_POSTS: BlogPost[] = [
     color: "from-blue-500/30 to-purple-500/20",
     body: [
       "Mobile data in Nigeria has nearly doubled in the past three years, but most people are still buying bundles the same way they did in 2018 — straight from telco USSD codes at full retail price. There's a smarter way.",
-      "1. Buy data through GapCastle, not USSD. We aggregate volume across thousands of users and pass the discount on to you — typically 5–12% cheaper than dialing *131# or *312#.",
+      "1. Buy data through Gap Castle instead of guessing USSD codes. You see every plan and its price before you pay, so it's easy to compare bundles.",
       "2. Match your bundle to your actual usage. The average Nigerian uses 4.7GB/month but buys 8GB. Check your usage first, then size down.",
       "3. Use night plans for big downloads. MTN, Glo and Airtel all offer 1AM–6AM bundles at 70% discount. Schedule OS updates and Netflix downloads then.",
       "4. Stop auto-renewing weekly plans. Monthly plans are almost always cheaper per GB. Switch and save.",
-      "5. Earn 2% cashback on every data purchase via GapCastle Rewards — that's a free 200MB on every 10GB.",
+      "5. Earn cashback on eligible data purchases with Gap Castle Rewards, and use your rewards towards your next bundle.",
       "6. Use 9mobile MoreTalk for hybrid voice + data — perfect if you make a lot of calls.",
       "7. Tether responsibly. Use a hotspot password and limit guest devices.",
       "8. Compress media in WhatsApp settings. Saves up to 30% on WhatsApp data.",
@@ -75,7 +75,7 @@ export const BLOG_POSTS: BlogPost[] = [
     body: [
       "Virtual Top-Up (VTU) is one of Nigeria's most accessible side hustles. With a smartphone, ₦20,000 capital and a small network of regular customers, you can earn ₦15,000–₦60,000 monthly in passive income.",
       "Step 1: Pick your niche. Are you serving students on a campus? Office workers? A specific neighborhood? Niching down beats serving everyone badly.",
-      "Step 2: Open a GapCastle Business account. You'll get bulk discounts (1–3% off retail), API access for resale, and a dashboard to track every transaction.",
+      "Step 2: Open a free Gap Castle account. Fund your wallet once and sell airtime, data and electricity from one balance, with a receipt for every sale.",
       "Step 3: Fund your wallet. Start with ₦20k–₦50k. Reinvest profits weekly.",
       "Step 4: Set your margin. Most resellers add 3–5% on airtime and 2–4% on data. Be transparent with customers.",
       "Step 5: Market locally. WhatsApp status, neighborhood groups, and word-of-mouth still beat paid ads at this scale.",

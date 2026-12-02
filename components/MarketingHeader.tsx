@@ -33,10 +33,10 @@ export function MarketingHeader() {
 
   return (
     <header className={cn(
-      "sticky top-0 z-50 transition-all duration-300",
+      "app-chrome sticky top-0 z-50 pt-safe transition-all duration-300",
       scrolled ? "glass border-b shadow-card" : "bg-transparent"
     )}>
-      <div className="container flex h-16 items-center justify-between">
+      <div className="container flex h-14 items-center justify-between lg:h-16">
         <Link href="/" className="transition-transform hover:scale-105"><Logo /></Link>
         <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted-foreground">
           {links.map((l) => (
@@ -48,22 +48,22 @@ export function MarketingHeader() {
         </nav>
         <div className="flex items-center gap-2">
           <Link href="/login" className="hidden sm:block"><Button variant="ghost">Sign in</Button></Link>
-          <Link href="/signup"><Button className="gap-2 group">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
-          <Button size="icon" variant="ghost" className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu">
+          <Link href="/signup"><Button className="h-9 gap-2 rounded-full px-4 group lg:h-10 lg:rounded-xl">Get started <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
+          <Button size="icon" variant="ghost" className="rounded-full lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
         </div>
       </div>
       {open && (
-        <nav className="lg:hidden border-t bg-card animate-fade-in">
-          <div className="container flex flex-col py-3">
+        <nav className="lg:hidden border-t bg-card/95 backdrop-blur-xl shadow-card animate-fade-in">
+          <div className="container grid grid-cols-2 gap-1.5 py-3">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} className={({ isActive }) => cn(
-                "rounded-lg px-3 py-2.5 text-sm font-medium",
+                "pressable rounded-xl px-3 py-3 text-sm font-medium",
                 isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-secondary"
               )}>{l.label}</NavLink>
             ))}
-            <Link href="/login" className="rounded-lg px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary sm:hidden">Sign in</Link>
+            <Link href="/login" className="pressable col-span-2 rounded-xl border px-3 py-3 text-center text-sm font-semibold text-foreground hover:bg-secondary sm:hidden">Sign in</Link>
           </div>
         </nav>
       )}

@@ -168,3 +168,31 @@
 @layer base {
   html { scroll-behavior: smooth; }
 }
+
+/* ── App feel (PWA) ─────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Installed app: no rubber-band pull on the page body, like a native app. */
+  @media (display-mode: standalone) {
+    html, body { overscroll-behavior-y: none; }
+  }
+}
+
+@layer utilities {
+  /* Tab bars, sheets and buttons: no accidental text selection on long-press. */
+  .app-chrome { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .pressable { transition: transform 120ms ease, background-color 150ms ease, color 150ms ease; }
+  .pressable:active { transform: scale(0.96); }
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .snap-row { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .snap-row > * { scroll-snap-align: start; }
+  /* Space below page content for the phone tab bar. */
+  .pb-tabbar { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+  .bottom-above-tabbar { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+  .pt-safe { padding-top: env(safe-area-inset-top); }
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+}

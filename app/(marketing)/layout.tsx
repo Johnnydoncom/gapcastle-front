@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingTabBar } from "@/components/marketing/MarketingTabBar";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 import { AppStoreButtons } from "@/components/AppStoreButtons";
 import { Logo } from "@/components/Logo";
 import { JsonLd } from "@/components/JsonLd";
@@ -17,7 +19,7 @@ function FacebookIcon({ className }: { className?: string }) {
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col pb-tabbar lg:pb-0">
       <JsonLd data={[organizationSchema(), websiteSchema()]} />
       <MarketingHeader />
 
@@ -78,6 +80,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
         </div>
       </footer>
+
+      <MarketingTabBar />
+      <InstallPrompt className="bottom-above-tabbar lg:bottom-6" />
     </div>
   );
 }

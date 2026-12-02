@@ -79,22 +79,43 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div>
+      {/* On phones the app bar already greets the user. */}
+      <div className="hidden md:block">
         <h1 className="text-2xl font-bold">Hi, {profile?.full_name?.split(" ")[0] || "there"} 👋</h1>
         <p className="text-sm text-muted-foreground">Here&apos;s what&apos;s happening with your account today.</p>
       </div>
 
       {/* Wallet card */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="md:col-span-2 rounded-2xl gradient-wallet p-6 text-white shadow-elegant">
+        <div className="relative overflow-hidden md:col-span-2 rounded-3xl gradient-wallet p-5 text-white shadow-elegant md:p-6">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
           <div className="flex items-center justify-between">
             <p className="text-xs uppercase tracking-wider opacity-80">Wallet balance</p>
-            <button onClick={() => setHide(!hide)} className="opacity-70 hover:opacity-100">
+            <button type="button" onClick={() => setHide(!hide)} aria-label={hide ? "Show balance" : "Hide balance"} className="rounded-full p-1.5 opacity-70 hover:opacity-100">
               {hide ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <p className="mt-2 text-4xl font-bold">{hide ? "₦••••••" : formatNaira(wallet?.balance ?? 0)}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <p className="mt-1 text-[2rem] font-bold tabular-nums leading-tight md:mt-2 md:text-4xl">{hide ? "₦••••••" : formatNaira(wallet?.balance ?? 0)}</p>
+
+          {/* Phones: round app-style actions plus the rewards balance. */}
+          <div className="mt-5 grid grid-cols-3 gap-2 md:hidden">
+            {[
+              { href: "/account/wallet", label: "Add money", Icon: Plus },
+              { href: "/account/wallet/transfer", label: "Transfer", Icon: Send },
+              { href: "/account/services", label: "Pay bills", Icon: CircleDollarSign },
+            ].map(({ href, label, Icon }) => (
+              <Link prefetch={false} key={href} href={href} className="pressable flex flex-col items-center gap-1.5 rounded-2xl bg-white/10 py-3 text-[12px] font-semibold">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-primary"><Icon className="h-4 w-4" /></span>
+                {label}
+              </Link>
+            ))}
+          </div>
+          <Link prefetch={false} href="/account/rewards" className="pressable mt-3 flex items-center justify-between rounded-2xl bg-white/10 px-4 py-2.5 text-[13px] md:hidden">
+            <span className="flex items-center gap-2 opacity-90"><Gift className="h-4 w-4" /> Rewards balance</span>
+            <span className="flex items-center gap-1 font-bold">{hide ? "₦••••" : formatNaira(wallet?.cashback_balance ?? 0)} <ArrowUpRight className="h-3.5 w-3.5 opacity-70" /></span>
+          </Link>
+
+          <div className="mt-6 hidden flex-wrap gap-3 md:flex">
             <Link prefetch={false} href="/account/wallet"><Button variant="secondary" className="gap-2"><Plus className="h-4 w-4" />Fund wallet</Button></Link>
             <Link prefetch={false} href="/account/wallet/transfer"><Button variant="outline" className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"><Send className="h-4 w-4" />Transfer</Button></Link>
             <Link prefetch={false} href="/account/services"><Button variant="outline" className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">Pay a bill</Button></Link>
@@ -111,7 +132,7 @@ export default function Dashboard() {
       </div>
 
       {/* Quick services */}
-      <div className="rounded-2xl border bg-card p-6 shadow-card">
+      <div className="rounded-3xl border bg-card p-4 shadow-card md:rounded-2xl md:p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold">Quick pay</h2>
           <Link prefetch={false} href="/account/services" className="text-sm font-medium text-primary hover:underline">View all</Link>
@@ -128,8 +149,8 @@ export default function Dashboard() {
               const ui = getServiceUi(s.slug);
               const Icon = ((Icons as any)[ui.icon] ?? CircleDollarSign) as React.ElementType;
               return (
-                <Link prefetch={false} key={s.slug} href={`/account/${ui.href}`} className="group flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition hover:border-primary hover:bg-accent">
-                  <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${ui.color}`}><Icon className="h-5 w-5" /></div>
+                <Link prefetch={false} key={s.slug} href={`/account/${ui.href}`} className="pressable group flex flex-col items-center gap-2 rounded-2xl p-2 text-center transition hover:bg-accent sm:border sm:p-3 sm:hover:border-primary">
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl sm:h-10 sm:w-10 sm:rounded-lg ${ui.color}`}><Icon className="h-5 w-5" /></div>
                   <span className="text-[11px] font-medium leading-tight">{s.name || ui.label}</span>
                 </Link>
               );
@@ -138,7 +159,7 @@ export default function Dashboard() {
       </div>
 
       {/* Recent transactions */}
-      <div className="rounded-2xl border bg-card shadow-card overflow-hidden">
+      <div className="rounded-3xl border bg-card shadow-card overflow-hidden md:rounded-2xl">
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <h2 className="font-semibold">Recent transactions</h2>
           <Link prefetch={false} href="/account/transactions" className="text-sm font-medium text-primary hover:underline">View all</Link>

@@ -25,7 +25,7 @@ const milestones = [
   { year: "2022", title: "10,000 users", text: "Crossed our first major milestone with users across 30 Nigerian states." },
   { year: "2023", title: "Multi-service launch", text: "Expanded to electricity, cable TV, internet, and exam payments." },
   { year: "2024", title: "₦500M+ processed", text: "Half a billion naira in bills processed — and counting." },
-  { year: "2025", title: "Loans & rewards", text: "Launched micro-loans and our 2% cashback program for loyal users." },
+  { year: "2025", title: "Loans & rewards", text: "Launched loans and our cashback rewards for loyal users." },
   { year: "2026", title: "Pan-African vision", text: "Expanding to Ghana and East Africa to bridge financial gaps continent-wide." },
 ];
 

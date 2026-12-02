@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Logo } from "@/components/Logo";
 import { SessionTimeout } from "@/components/SessionTimeout";
@@ -8,13 +8,15 @@ import { Button } from "@/components/ui/button";
 import {
   LayoutDashboard, Wallet, Grid3x3, Receipt, Gift, Settings,
   LogOut, Menu, LifeBuoy, Phone, Wifi, Lightbulb, Tv, Home,
-  GraduationCap, ShieldCheck, Sparkles, ChevronRight, Send
+  GraduationCap, ShieldCheck, Sparkles, ChevronRight, ChevronLeft, Send, Zap
 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useRewardsSummary, useServices } from "@/hooks/useGapcastle";
 import { formatNaira } from "@/lib/format";
+import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
+import { InstallPrompt } from "@/components/pwa/InstallPrompt";
 
 const mainNav = [
   { to: "/account", label: "Dashboard", icon: LayoutDashboard },
@@ -24,14 +26,46 @@ const mainNav = [
   { to: "/account/rewards", label: "Rewards", icon: Gift },
 ];
 
-/** The phone tab bar. "More" follows these and opens the full menu. */
+/** The phone tab bar: two tabs, the raised Pay button, one tab, then "More". */
 const tabBarNav = [
   { to: "/account", label: "Home", icon: Home },
   { to: "/account/wallet", label: "Wallet", icon: Wallet },
-  { to: "/account/wallet/transfer", label: "Transfer", icon: Send },
+  { to: "/account/services", label: "Pay", icon: Zap, primary: true },
   { to: "/account/transactions", label: "History", icon: Receipt },
 ];
-const tabBarItem = "flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] font-medium transition-colors active:scale-95";
+const tabBarItem = "pressable flex flex-col items-center gap-0.5 pb-1.5 pt-2 text-[11px] font-medium";
+
+/** Titles for the phone app bar; the longest matching prefix wins. */
+const pageTitles: Record<string, string> = {
+  "/account/wallet/transfer": "Transfer",
+  "/account/wallet": "Wallet",
+  "/account/transactions": "History",
+  "/account/rewards": "Rewards",
+  "/account/services": "Pay Bills",
+  "/account/support/new": "New Ticket",
+  "/account/support": "Support",
+  "/account/settings": "Settings",
+  "/account/airtime": "Airtime",
+  "/account/data": "Mobile Data",
+  "/account/cable": "PayTV",
+  "/account/electricity": "Electricity",
+  "/account/internet": "Internet",
+  "/account/education": "Education",
+  "/account/insurance": "Insurance",
+  "/account/water": "Water",
+  "/account/gas": "Gas",
+  "/account/collection": "Collections",
+  "/account/kyc": "Identity Check",
+  "/account/credit-check": "Credit Check",
+  "/account/verify": "Verification",
+};
+
+function titleFor(pathname: string): string {
+  const match = Object.keys(pageTitles)
+    .filter((path) => pathname === path || pathname.startsWith(`${path}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  return match ? pageTitles[match] : "My Account";
+}
 
 /** Shortcuts to individual services; each shows only while its backend `slug` is active. */
 const serviceShortcuts = [
@@ -59,6 +93,7 @@ interface AccountShellProps {
 
 export function AccountShell({ children, user }: AccountShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleSignOut = async () => { await signOut({ callbackUrl: "/" }); };
@@ -71,6 +106,8 @@ export function AccountShell({ children, user }: AccountShellProps) {
   const userName = user?.name || "User";
   const userEmail = user?.email || "";
   const userInitial = userName.charAt(0).toUpperCase();
+  const firstName = userName.split(" ")[0];
+  const isHome = pathname === "/account";
 
   // The bonus is whatever an admin has set; hide the promo while it is paused.
   const { data: rewards } = useRewardsSummary();
@@ -82,6 +119,22 @@ export function AccountShell({ children, user }: AccountShellProps) {
   const servicesNav = [...serviceShortcuts.filter((item) => activeSlugs.has(item.slug)), allServicesNav];
   const referralProgram = rewards?.program;
   const showReferralPromo = !referralProgram || (referralProgram.enabled && referralProgram.reward_amount > 0);
+
+  const sheetLinks = [
+    { to: "/account/wallet/transfer", label: "Transfer", icon: Send },
+    { to: "/account/rewards", label: "Rewards", icon: Gift },
+    ...generalNav,
+  ];
+
+  /** Back like a native app: history when there is some, else the parent page. */
+  const goBack = () => {
+    if (window.history.length > 1) {
+      router.back();
+      return;
+    }
+    const parent = pathname?.split("/").slice(0, -1).join("/") || "/account";
+    router.push(parent.startsWith("/account") ? parent : "/account");
+  };
 
   const SideNavItem = ({ item, onClick }: { item: any; onClick?: () => void }) => {
     const Icon = item.icon;
@@ -127,45 +180,12 @@ export function AccountShell({ children, user }: AccountShellProps) {
     );
   };
 
-  const MobileNavItem = ({ item, onClick }: { item: any; onClick?: () => void }) => {
-    const Icon = item.icon;
-    const active = isPathActive(item.to);
-
-    return (
-      <Link prefetch={false}
-        href={item.to}
-        onClick={onClick}
-        className={cn(
-          "group flex items-center justify-between rounded-xl px-2 py-1.5 text-[14px] font-semibold transition-all duration-200",
-          active
-            ? "bg-indigo-50 text-indigo-700"
-            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-        )}
-      >
-        <div className="flex items-center gap-3">
-          <div className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-300",
-            active
-              ? item.color
-                ? cn("bg-gradient-to-br", item.color, "text-white shadow-md")
-                : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-md shadow-indigo-500/25"
-              : "bg-slate-100 text-slate-400 group-hover:bg-slate-200 group-hover:text-slate-600"
-          )}>
-            <Icon className="h-4 w-4" />
-          </div>
-          <span className="truncate">{item.label}</span>
-        </div>
-        {active && <ChevronRight className="h-4 w-4 text-indigo-400" />}
-      </Link>
-    );
-  };
-
   return (
     <div className="flex min-h-screen bg-slate-50/50">
       <SessionTimeout />
 
       {/* ═══════════ Desktop Sidebar ═══════════ */}
-      <aside className="hidden w-[280px] flex-col md:flex relative overflow-hidden bg-gradient-to-b from-[#0B0F19] to-[#111827]">
+      <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 flex-col md:flex overflow-hidden bg-gradient-to-b from-[#0B0F19] to-[#111827]">
 
         {/* Decorative background elements */}
         <div className="absolute top-0 left-0 w-full h-[300px] bg-gradient-to-br from-indigo-600/20 to-purple-600/20 blur-3xl opacity-50 pointer-events-none" />
@@ -263,83 +283,150 @@ export function AccountShell({ children, user }: AccountShellProps) {
         </div>
       </aside>
 
-      {/* ═══════════ Mobile Header & Content ═══════════ */}
+      {/* ═══════════ Mobile App Bar & Content ═══════════ */}
       {/* min-w-0, not overflow-hidden: that would stop the header sticking. */}
       <div className="relative flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-slate-200/60 bg-white/90 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-xl box-content md:hidden">
-          <Logo />
-          <Link prefetch={false}
-            href="/account/settings"
-            aria-label="Account settings"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-xs font-bold text-white shadow-md"
-          >
-            {userInitial}
-          </Link>
+        <header className="app-chrome sticky top-0 z-30 shrink-0 border-b border-slate-200/60 bg-white/90 pt-safe backdrop-blur-xl md:hidden">
+          <div className="flex h-14 items-center gap-2 px-3">
+            {isHome ? (
+              <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-1">
+                <Link prefetch={false}
+                  href="/account/settings"
+                  aria-label="Account settings"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-xs font-bold text-white shadow-md"
+                >
+                  {userInitial}
+                </Link>
+                <div className="min-w-0 leading-tight">
+                  <p className="text-[11px] font-medium text-slate-500">Welcome back</p>
+                  <p className="truncate text-[15px] font-bold text-slate-900">Hi, {firstName}</p>
+                </div>
+              </div>
+            ) : (
+              <>
+                <button type="button" onClick={goBack} aria-label="Go back" className="pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <p className="min-w-0 flex-1 truncate text-[17px] font-bold text-slate-900">{titleFor(pathname ?? "")}</p>
+              </>
+            )}
+            <Link prefetch={false}
+              href="/account/support"
+              aria-label="Help and support"
+              className="pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100"
+            >
+              <LifeBuoy className="h-5 w-5" />
+            </Link>
+          </div>
         </header>
 
-        {/* Mobile Navigation Drawer */}
-        {mobileOpen && (
-          <div className="fixed inset-0 z-40 flex md:hidden">
-            <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onClick={() => setMobileOpen(false)} />
-            <nav className="relative w-full max-w-[300px] bg-white h-full overflow-y-auto shadow-2xl flex flex-col custom-scrollbar">
-
-              <div className="flex items-center h-[72px] px-6 py-1.5 border-b border-slate-100">
-                <Logo />
-              </div>
-
-              <div className="flex-1 p-5">
-                <div className="mb-8">
-                  <h3 className="mb-4 px-2 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Overview</h3>
-                  <div className="space-y-1.5">{mainNav.map(item => <MobileNavItem key={item.to} item={item} onClick={() => setMobileOpen(false)} />)}</div>
-                </div>
-                <div className="mb-8">
-                  <h3 className="mb-4 px-2 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Buy Services</h3>
-                  <div className="space-y-1.5">{servicesNav.map(item => <MobileNavItem key={item.to} item={item} onClick={() => setMobileOpen(false)} />)}</div>
-                </div>
-                <div className="mb-6">
-                  <h3 className="mb-4 px-2 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Account</h3>
-                  <div className="space-y-1.5">{generalNav.map(item => <MobileNavItem key={item.to} item={item} onClick={() => setMobileOpen(false)} />)}</div>
-                </div>
-              </div>
-
-              <div className="p-5 border-t border-slate-100 bg-slate-50/50 mt-auto">
-                <Button variant="outline" className="w-full h-11 rounded-xl justify-center text-red-600 border-red-200 bg-red-50 hover:bg-red-100 hover:text-red-700 font-bold transition-colors shadow-sm" onClick={handleSignOut}>
-                  <LogOut className="mr-2 h-4 w-4" /> Sign out securely
-                </Button>
-              </div>
-            </nav>
-          </div>
-        )}
-
         {/* Bottom padding keeps the last row clear of the tab bar on phones. */}
-        <main className="flex-1 overflow-y-auto p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:p-8 custom-scrollbar">
+        <main className="flex-1 p-4 pb-tabbar md:p-8 md:pb-8">
           <div className="mx-auto max-w-7xl">
             {children}
           </div>
         </main>
 
+        {/* ═══════════ Mobile "More" bottom sheet ═══════════ */}
+        <Drawer open={mobileOpen} onOpenChange={setMobileOpen} shouldScaleBackground={false}>
+          <DrawerContent className="app-chrome max-h-[88dvh] rounded-t-3xl border-0 bg-white md:hidden">
+            <DrawerTitle className="sr-only">Menu</DrawerTitle>
+            <DrawerDescription className="sr-only">Services, account and sign out</DrawerDescription>
+            <div className="overflow-y-auto px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-4">
+              <div className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-sm font-bold text-white">
+                  {userInitial}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-slate-900">{userName}</p>
+                  <p className="truncate text-xs text-slate-500">{userEmail}</p>
+                </div>
+              </div>
+
+              <p className="mb-3 mt-6 px-1 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Pay bills</p>
+              <div className="grid grid-cols-4 gap-x-2 gap-y-4">
+                {servicesNav.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link prefetch={false} key={item.to} href={item.to} onClick={() => setMobileOpen(false)} className="pressable flex flex-col items-center gap-1.5 text-center">
+                      <span className={cn("flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md", item.color)}>
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="line-clamp-2 text-[11px] font-medium leading-tight text-slate-700">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <p className="mb-2 mt-7 px-1 text-[11px] font-bold uppercase tracking-[0.15em] text-slate-400">Account</p>
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-100">
+                {sheetLinks.map((item) => {
+                  const Icon = item.icon;
+                  const active = isPathActive(item.to);
+                  return (
+                    <Link prefetch={false} key={item.to} href={item.to} onClick={() => setMobileOpen(false)} className={cn("flex items-center gap-3 px-4 py-3.5 text-[15px] font-medium transition-colors", active ? "bg-indigo-50 text-indigo-700" : "text-slate-700 active:bg-slate-50")}>
+                      <Icon className={cn("h-5 w-5", active ? "text-indigo-600" : "text-slate-400")} />
+                      <span className="flex-1">{item.label}</span>
+                      <ChevronRight className="h-4 w-4 text-slate-300" />
+                    </Link>
+                  );
+                })}
+              </div>
+
+              {showReferralPromo && (
+                <Link prefetch={false} href="/account/rewards" onClick={() => setMobileOpen(false)} className="pressable mt-4 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 p-4 text-white">
+                  <Sparkles className="h-5 w-5 shrink-0" />
+                  <span className="flex-1 text-sm font-semibold">
+                    {referralProgram ? `Refer a friend, earn ${formatNaira(referralProgram.reward_amount)}` : "Refer a friend and earn a bonus"}
+                  </span>
+                  <ChevronRight className="h-4 w-4 opacity-70" />
+                </Link>
+              )}
+
+              <Button variant="outline" className="mt-5 h-12 w-full rounded-2xl border-red-200 bg-red-50 font-bold text-red-600 hover:bg-red-100 hover:text-red-700" onClick={handleSignOut}>
+                <LogOut className="mr-2 h-4 w-4" /> Sign out
+              </Button>
+            </div>
+          </DrawerContent>
+        </Drawer>
+
+        <InstallPrompt className="bottom-above-tabbar md:bottom-6" />
+
         {/* ═══════════ Mobile Tab Bar ═══════════ */}
         <nav
           aria-label="Main"
-          className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-slate-200/70 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-8px_rgba(15,23,42,0.12)] backdrop-blur-xl md:hidden"
+          className="app-chrome fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 pb-safe shadow-[0_-4px_16px_-8px_rgba(15,23,42,0.12)] backdrop-blur-xl md:hidden"
         >
-          {tabBarNav.map((item) => {
-            const Icon = item.icon;
-            const active = isPathActive(item.to);
+          <div className="mx-auto grid max-w-md grid-cols-5 items-end">
+            {tabBarNav.map((item) => {
+              const Icon = item.icon;
+              const active = isPathActive(item.to);
 
-            return (
-              <Link prefetch={false} key={item.to} href={item.to} aria-current={active ? "page" : undefined} className={cn(tabBarItem, active ? "text-primary" : "text-slate-500")}>
-                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-primary/10")}>
-                  <Icon className="h-5 w-5" />
-                </span>
-                {item.label}
-              </Link>
-            );
-          })}
-          <button type="button" onClick={() => setMobileOpen(true)} className={cn(tabBarItem, mobileOpen ? "text-primary" : "text-slate-500")}>
-            <span className="flex h-7 w-12 items-center justify-center"><Menu className="h-5 w-5" /></span>
-            More
-          </button>
+              if (item.primary) {
+                return (
+                  <Link prefetch={false} key={item.to} href={item.to} aria-current={active ? "page" : undefined} className="pressable flex flex-col items-center gap-1 pb-1.5 text-[11px] font-semibold text-primary">
+                    <span className="-mt-6 flex h-14 w-14 items-center justify-center rounded-2xl gradient-primary text-white shadow-elegant ring-4 ring-white">
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    {item.label}
+                  </Link>
+                );
+              }
+
+              return (
+                <Link prefetch={false} key={item.to} href={item.to} aria-current={active ? "page" : undefined} className={cn(tabBarItem, active ? "text-primary" : "text-slate-500")}>
+                  <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", active && "bg-primary/10")}>
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  {item.label}
+                </Link>
+              );
+            })}
+            <button type="button" onClick={() => setMobileOpen(true)} aria-haspopup="dialog" className={cn(tabBarItem, mobileOpen ? "text-primary" : "text-slate-500")}>
+              <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors", mobileOpen && "bg-primary/10")}><Menu className="h-5 w-5" /></span>
+              More
+            </button>
+          </div>
         </nav>
       </div>
     </div>

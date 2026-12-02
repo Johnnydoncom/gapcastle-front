@@ -204,7 +204,7 @@ function ReferralCard() {
     : referral.link;
   const isActive = program.enabled && program.reward_amount > 0;
   const shareText = isActive
-    ? `Pay your bills on GapCastle and earn cashback on every payment. Sign up with my code ${referral.code}:`
+    ? `Pay your bills on Gap Castle and earn cashback on eligible payments. Sign up with my code ${referral.code}:`
     : `Pay your bills on GapCastle. Sign up with my code ${referral.code}:`;
 
   const share = async () => {
@@ -422,7 +422,7 @@ export default function Rewards() {
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Rewards</h1>
-        <p className="text-sm text-muted-foreground">Cashback on every payment, plus bonuses for inviting friends.</p>
+        <p className="text-sm text-muted-foreground">Cashback on eligible payments, plus bonuses for inviting friends.</p>
       </div>
 
       <div className="relative overflow-hidden rounded-2xl gradient-success p-6 text-success-foreground shadow-elegant">

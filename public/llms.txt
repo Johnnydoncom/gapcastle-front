@@ -1,6 +1,6 @@
 # Gap Castle
 
-> Gap Castle (Gap Castle Limited) is a Nigerian fintech and registered money lender based in Ikeja, Lagos. Customers use it to pay utility bills, buy airtime and data, renew cable TV, buy exam PINs, pay insurance premiums and access quick loans, earning cashback on payments.
+> Gap Castle (Gap Castle Limited) is a Nigerian fintech and registered money lender based in Ikeja, Lagos. Customers use it to pay utility bills, buy airtime and data, renew cable TV, buy exam PINs, pay insurance premiums and access quick loans, earning cashback on eligible payments.
 
 Gap Castle has been incorporated in Nigeria since 2020. It is duly incorporated under the laws of the Federal Republic of Nigeria and registered to carry on money lending, bill payments and other financial services.
 
@@ -21,13 +21,13 @@ Gap Castle has been incorporated in Nigeria since 2020. It is duly incorporated 
 - Internet subscriptions (Spectranet, Smile)
 - Education PINs (WAEC, JAMB, NECO)
 - Insurance premiums, water and gas bills, collections and levies
-- Quick loans with no collateral
+- School fee, travel and business & SME loans (apply at https://gapcastle.com/loans/)
 
 ## Pages
 
 - [Home](https://gapcastle.com/): overview of services, how it works and FAQs
-- [Features](https://gapcastle.com/features): wallet, cashback, receipts, beneficiaries and security
-- [Loans](https://gapcastle.com/loans): loan products, eligibility and repayment calculator
+- [Features](https://gapcastle.com/features): wallet with its own account number, verified meter and smartcard checks, rewards, saved recipients, receipts, transaction PIN and the installable app
+- [Loans](https://gapcastle.com/loans): school fee, travel and business loans, eligibility and how to apply; applications are completed at https://gapcastle.com/loans/
 - [About](https://gapcastle.com/about): company story and company information
 - [Contact](https://gapcastle.com/contact): phone, email, WhatsApp, office address and hours
 - [Blog](https://gapcastle.com/blog): guides on bill payments, saving on data, scams and VTU business
