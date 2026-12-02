@@ -10,6 +10,7 @@ import { IdentityRequiredGate } from "@/components/IdentityRequiredGate";
 import { newIdempotencyKey } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
 import { formatNaira } from "@/lib/format";
 import {
   CheckCircle2, Loader2, Wallet, Copy, Check,
@@ -160,6 +161,8 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
    */
   const { data: beneficiaryData } = useBillBeneficiaries(config?.slug);
   const [saveBeneficiary, setSaveBeneficiary] = useState(true);
+  /** Optional name for a newly saved recipient ("Mum", "Office meter"). */
+  const [beneficiaryNickname, setBeneficiaryNickname] = useState("");
   /** Bumped on each pick so DynamicFormFields re-verifies the chosen meter/smartcard. */
   const [autoVerifyRequest, setAutoVerifyRequest] = useState(0);
   // The saved recipient the form currently describes, if any. Derived from
@@ -219,6 +222,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
     setResultTxn(null);
     setTxnStatus("processing");
     setSaveBeneficiary(true);
+    setBeneficiaryNickname("");
   };
 
   // Back (app bar, gesture, hardware) from Review returns to the details with
@@ -420,6 +424,10 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
         // An already-saved recipient is always refreshed; a new one only if
         // the customer left "Save as beneficiary" on.
         save_beneficiary: matchedBeneficiary ? true : saveBeneficiary,
+        // Names a new recipient; an already-saved one is renamed from its list instead.
+        ...(!matchedBeneficiary && saveBeneficiary && beneficiaryNickname.trim()
+          ? { beneficiary_nickname: beneficiaryNickname.trim() }
+          : {}),
         idempotency_key: newIdempotencyKey(),
       };
 
@@ -945,9 +953,10 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
               submitting={submitting}
               paymentStatusLabel={paymentStatusLabel}
               beforePayment={beneficiaryData?.supported && !matchedBeneficiary ? (
+                <div className="rounded-2xl border bg-card transition hover:border-primary/40">
                 <label
                   htmlFor="save-beneficiary"
-                  className="flex cursor-pointer items-center gap-3 rounded-2xl border bg-card p-4 transition hover:border-primary/40"
+                  className="flex cursor-pointer items-center gap-3 p-4"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                     <BookmarkPlus className="h-4 w-4" />
@@ -963,6 +972,25 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
                     disabled={submitting}
                   />
                 </label>
+                {saveBeneficiary && (
+                  <div className="space-y-1.5 border-t px-4 pb-4 pt-3 animate-in fade-in duration-200">
+                    <label htmlFor="beneficiary-nickname" className="text-xs font-medium">
+                      Name this beneficiary <span className="font-normal text-muted-foreground">(optional)</span>
+                    </label>
+                    <Input
+                      id="beneficiary-nickname"
+                      value={beneficiaryNickname}
+                      onChange={(e) => setBeneficiaryNickname(e.target.value)}
+                      placeholder="e.g. Mum, Office meter, My line"
+                      maxLength={60}
+                      autoComplete="off"
+                      disabled={submitting}
+                      className="h-11"
+                    />
+                    <p className="text-[11px] text-muted-foreground">Shown in your saved list so you can find them quickly.</p>
+                  </div>
+                )}
+                </div>
               ) : null}
             />
           )}
