@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
+import type { CSSProperties, ReactNode } from "react";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbSchema, webPageSchema } from "@/lib/structured-data";
 import { SectionHeader } from "@/components/SectionHeader";
 import { InstallAppButton } from "@/components/pwa/InstallAppButton";
+import featuresHeroImg from "@/assets/features-hero.jpg";
+import featuresWalletImg from "@/assets/features-wallet.jpg";
+import featuresVerifiedImg from "@/assets/features-verified.jpg";
+import featuresRewardsImg from "@/assets/features-rewards.jpg";
+import featuresSecurityImg from "@/assets/features-security.jpg";
 import {
-  ArrowRight, BadgeCheck, Banknote, Bell, Check, CheckCircle2, Droplets, Flame, Gift, GraduationCap, Headphones,
+  ArrowRight, BadgeCheck, Banknote, Check, CheckCircle2, Droplets, Flame, Gift, GraduationCap, Headphones,
   History, Landmark, Lightbulb, Lock, Phone, Receipt, ScanFace, Search, ShieldCheck, Smartphone, Timer, Tv,
   UserCheck, Users, Wallet, Wifi, Zap,
 } from "lucide-react";
@@ -47,6 +54,8 @@ const spotlights = [
     text: "Every wallet comes with a dedicated account number. Send money to it from any Nigerian bank and your balance is ready for every bill. Any deposit fee is shown before you pay.",
     points: ["Top up by bank transfer, any time", "Pay any bill from one balance", "Withdraw to your own bank account"],
     icon: Wallet,
+    image: featuresWalletImg,
+    imageAlt: "Man smiling at his phone at a café table with a laptop and notebook",
   },
   {
     id: "verified",
@@ -55,6 +64,8 @@ const spotlights = [
     text: "For electricity and cable TV, we look up the meter or smartcard with the biller and show you the registered name first. For airtime and data, we detect the network from the number.",
     points: ["Meter and smartcard name check", "Automatic MTN, Airtel, Glo and 9mobile detection", "Every amount and fee shown before you confirm"],
     icon: UserCheck,
+    image: featuresVerifiedImg,
+    imageAlt: "Woman holding her phone beside a prepaid electricity meter on the wall at home",
   },
   {
     id: "rewards",
@@ -63,6 +74,8 @@ const spotlights = [
     text: "Eligible payments earn cashback in your rewards balance, and you earn a bonus when a friend you invite makes their first qualifying payment. Move your rewards into your wallet whenever you like.",
     points: ["Cashback on eligible payments", "Referral bonus for every friend who qualifies", "Full history of every reward earned"],
     icon: Gift,
+    image: featuresRewardsImg,
+    imageAlt: "Two friends laughing over coffee as one shows the other something on her phone",
   },
   {
     id: "security",
@@ -71,8 +84,12 @@ const spotlights = [
     text: "Payments and transfers need your transaction PIN. Inactive sessions sign out automatically, and money can only be withdrawn to a verified bank account in your own name.",
     points: ["Transaction PIN on every payment and transfer", "Automatic sign-out when you're inactive", "Withdrawals only to your own verified account"],
     icon: Lock,
+    image: featuresSecurityImg,
+    imageAlt: "Man in a blazer typing on his phone in an office corridor at dusk",
   },
 ] as const;
+
+type SpotlightId = (typeof spotlights)[number]["id"];
 
 const extras = [
   { icon: Users, title: "Saved recipients", text: "Numbers, meters and smartcards you pay are saved, so the next payment is one tap away." },
@@ -83,121 +100,176 @@ const extras = [
   { icon: Headphones, title: "Human support", text: "Open a support ticket in the app, or reach our team on WhatsApp, email and phone." },
 ];
 
-/** A tiny phone-shaped preview of the app, drawn in CSS. */
-function PhonePreview() {
+/* ── Photo art ──────────────────────────────────────────────
+ * Each photo gets its own shape and decoration, so the page doesn't repeat one frame five times.
+ * Every shape also carries a small slice of the real app UI, so the photos still show the product.
+ * UI values are illustrative, so those cards are hidden from screen readers.
+ */
+
+type Photo = { image: StaticImageData; alt: string };
+
+const photoClass = "object-cover dark:brightness-90";
+
+/** Coupon notches cut into the left and right edges of the rewards photo. */
+const ticketMask: CSSProperties = {
+  WebkitMask:
+    "radial-gradient(circle at 0 50%, transparent 1.1rem, #000 calc(1.1rem + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 1.1rem, #000 calc(1.1rem + 0.5px)) right / 51% 100% no-repeat",
+  mask: "radial-gradient(circle at 0 50%, transparent 1.1rem, #000 calc(1.1rem + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 1.1rem, #000 calc(1.1rem + 0.5px)) right / 51% 100% no-repeat",
+};
+
+/** Shared shell for the floating UI cards: near-solid card colour, so they read on any photo. */
+function FloatCard({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
-    <div className="relative mx-auto w-[260px] sm:w-[290px]">
-      <div className="absolute -inset-6 rounded-[3rem] bg-primary/20 blur-3xl" aria-hidden />
-      <div className="relative rounded-[2.6rem] border-[10px] border-slate-900 bg-slate-50 shadow-2xl">
-        <div className="absolute left-1/2 top-2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-slate-900" aria-hidden />
-        <div className="overflow-hidden rounded-[2rem] px-3.5 pb-4 pt-9">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-[10px] font-bold text-white">A</span>
-            <div className="leading-tight">
-              <p className="text-[8px] text-slate-500">Welcome back</p>
-              <p className="text-[11px] font-bold">Hi, Ada</p>
-            </div>
-            <Bell className="ml-auto h-3.5 w-3.5 text-slate-400" aria-hidden />
-          </div>
-          <div className="mt-3 rounded-2xl gradient-wallet p-3 text-white">
-            <p className="text-[8px] uppercase tracking-wider opacity-75">Wallet balance</p>
-            <p className="mt-0.5 text-lg font-bold">₦48,250.00</p>
-            <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-              {["Add money", "Transfer", "Pay bills"].map((a) => (
-                <span key={a} className="rounded-lg bg-white/15 py-1.5 text-center text-[7.5px] font-semibold">{a}</span>
-              ))}
-            </div>
-          </div>
-          <p className="mt-3 text-[9px] font-semibold">Quick pay</p>
-          <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-            {billTiles.slice(0, 8).map(({ icon: Icon, label, tint }) => (
-              <div key={label} className="flex flex-col items-center gap-1">
-                <span className={`flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br text-white ${tint}`}><Icon className="h-3.5 w-3.5" aria-hidden /></span>
-                <span className="text-[7px] font-medium text-slate-600">{label}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-3 flex items-center gap-2 rounded-xl bg-white p-2 shadow-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100"><CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden /></span>
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[9px] font-semibold">Electricity token delivered</p>
-              <p className="text-[7.5px] text-slate-500">Just now · Receipt ready</p>
-            </div>
-          </div>
+    <div className={`w-60 rounded-2xl border bg-card/95 p-3.5 text-card-foreground shadow-elegant backdrop-blur-md sm:w-64 md:p-4 ${className}`} aria-hidden>
+      {children}
+    </div>
+  );
+}
+
+/** Hero: arch-topped portrait over a solid brand arch, with a balance chip and a delivered-token toast. */
+function HeroArt({ image, alt }: Photo) {
+  return (
+    <div className="relative isolate mx-auto mb-6 w-full max-w-[22rem] sm:max-w-md lg:mb-0 lg:ml-auto lg:mr-8">
+      <div className="absolute inset-0 -z-10 translate-x-3 -translate-y-3 rounded-b-[2rem] rounded-t-[11rem] gradient-primary sm:translate-x-5 sm:-translate-y-5 sm:rounded-t-[14rem]" aria-hidden />
+      <div className="hero-dots absolute -left-8 top-12 -z-20 h-32 w-32" aria-hidden />
+      <div className="absolute -bottom-5 right-12 -z-10 h-20 w-20 rounded-full bg-success/25 blur-sm" aria-hidden />
+      <div className="relative aspect-square overflow-hidden rounded-b-[2rem] rounded-t-[11rem] sm:aspect-[4/5] shadow-elegant sm:rounded-t-[14rem]">
+        <Image src={image} alt={alt} fill priority placeholder="blur" sizes="(min-width: 640px) 448px, 100vw" className={`${photoClass} object-[52%_center]`} />
+      </div>
+      <div className="absolute -right-2 top-[42%] rounded-2xl gradient-wallet px-4 py-3 text-white shadow-elegant sm:-right-8" aria-hidden>
+        <p className="text-[10px] uppercase tracking-wider opacity-70">Wallet balance</p>
+        <p className="mt-0.5 text-lg font-bold">₦48,250.00</p>
+      </div>
+      <FloatCard className="absolute -left-2 bottom-8 flex items-center gap-2.5 !p-3 sm:-left-12">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-success/15"><CheckCircle2 className="h-5 w-5 text-success" /></span>
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-xs font-semibold">Electricity token delivered</span>
+          <span className="block text-[11px] text-muted-foreground">Just now · Receipt ready</span>
+        </span>
+      </FloatCard>
+    </div>
+  );
+}
+
+/** Wallet: a sweeping top-left cut, an offset outline echoing it, and the account-number card. */
+function WalletArt({ image, alt }: Photo) {
+  return (
+    <div className="relative isolate mx-auto mb-10 w-full max-w-xl md:mb-0 md:max-w-none">
+      <div className="absolute inset-0 -z-10 translate-x-3 translate-y-3 rounded-[2rem] rounded-tl-[6rem] border-2 border-primary/30 sm:translate-x-5 sm:translate-y-5 md:rounded-tl-[8rem]" aria-hidden />
+      <div className="hero-dots absolute -right-4 -top-6 -z-20 h-32 w-40" aria-hidden />
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] rounded-tl-[6rem] shadow-elegant md:rounded-tl-[8rem]">
+        <Image src={image} alt={alt} fill placeholder="blur" sizes="(min-width: 768px) 48vw, 100vw" className={photoClass} />
+      </div>
+      <div className="absolute -bottom-8 left-3 w-60 rounded-2xl gradient-wallet p-3.5 text-white shadow-elegant sm:w-64 md:-left-8 md:bottom-10 md:p-4" aria-hidden>
+        <p className="text-[10px] font-semibold uppercase tracking-wider opacity-70">Your account number</p>
+        <p className="mt-1 font-mono text-lg font-bold tracking-widest">•••• ••• 042</p>
+        <div className="mt-3 flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs">
+          <span className="opacity-80">Bank transfer</span>
+          <span className="flex items-center gap-1 font-semibold"><Banknote className="h-3.5 w-3.5" /> Instant credit</span>
         </div>
       </div>
     </div>
   );
 }
 
-/** Small illustration for each spotlight, so phones get a visual, not just text. */
-function SpotlightArt({ id }: { id: (typeof spotlights)[number]["id"] }) {
-  if (id === "wallet") {
-    return (
-      <div className="rounded-3xl gradient-wallet p-5 text-white shadow-elegant">
-        <p className="text-[11px] uppercase tracking-wider opacity-70">Fund your wallet</p>
-        <p className="mt-3 text-xs opacity-75">Account number</p>
-        <p className="font-mono text-2xl font-bold tracking-widest">•••• ••• 042</p>
-        <div className="mt-4 flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-sm">
-          <span className="opacity-80">Bank transfer</span>
-          <span className="flex items-center gap-1 font-semibold"><Banknote className="h-4 w-4" aria-hidden /> Instant credit</span>
-        </div>
+/** Verified: a circular crop inside a dashed "checked" orbit, with a tick riding the ring. */
+function VerifiedArt({ image, alt }: Photo) {
+  return (
+    <div className="relative isolate mx-auto mb-10 aspect-square w-full max-w-[19rem] sm:max-w-sm md:mb-0 lg:max-w-md">
+      <div className="absolute -inset-10 -z-20 rounded-full bg-gradient-to-br from-success/15 via-primary/10 to-transparent blur-2xl" aria-hidden />
+      <div className="absolute -inset-4 -z-10 rounded-full border-2 border-dashed border-success/40 sm:-inset-6" aria-hidden />
+      <div className="relative h-full w-full overflow-hidden rounded-full shadow-elegant">
+        <Image src={image} alt={alt} fill placeholder="blur" sizes="(min-width: 640px) 448px, 90vw" className={`${photoClass} object-[62%_center]`} />
       </div>
-    );
-  }
-  if (id === "verified") {
-    return (
-      <div className="rounded-3xl border bg-card p-5 shadow-card">
-        <p className="text-xs text-muted-foreground">Meter number</p>
-        <p className="mt-1 font-mono text-lg font-semibold tracking-wider">0123 4567 890</p>
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-success/10 p-3">
-          <BadgeCheck className="h-6 w-6 shrink-0 text-success" aria-hidden />
+      <span className="absolute right-[2%] top-[2%] flex h-12 w-12 items-center justify-center rounded-full bg-success text-white shadow-elegant ring-4 ring-background" aria-hidden>
+        <BadgeCheck className="h-6 w-6" />
+      </span>
+      <FloatCard className="absolute -bottom-8 -right-2 sm:-right-10 md:-right-16">
+        <p className="text-[11px] text-muted-foreground">Meter number</p>
+        <p className="font-mono text-sm font-semibold tracking-wider">0123 4567 890</p>
+        <div className="mt-2.5 flex items-center gap-2.5 rounded-xl bg-success/10 p-2.5">
+          <BadgeCheck className="h-5 w-5 shrink-0 text-success" />
           <div className="leading-tight">
-            <p className="text-sm font-semibold">Name confirmed by biller</p>
-            <p className="text-xs text-muted-foreground">Check it&apos;s right, then pay</p>
+            <p className="text-xs font-semibold">Name confirmed by biller</p>
+            <p className="text-[11px] text-muted-foreground">Check it&apos;s right, then pay</p>
           </div>
         </div>
-      </div>
-    );
-  }
-  if (id === "rewards") {
-    return (
-      <div className="rounded-3xl border bg-card p-5 shadow-card">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-semibold">Rewards balance</p>
-          <Gift className="h-5 w-5 text-success" aria-hidden />
+      </FloatCard>
+    </div>
+  );
+}
+
+/** Rewards: the photo as a tilted coupon with notched edges, over a second green ticket. */
+function RewardsArt({ image, alt }: Photo) {
+  return (
+    <div className="relative isolate mx-auto mb-16 w-full max-w-xl md:mb-0 md:max-w-none">
+      <div className="absolute inset-0 -z-10 rotate-[4deg] rounded-[1.75rem] gradient-success opacity-80" style={ticketMask} aria-hidden />
+      <div className="-rotate-2 drop-shadow-xl">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem]" style={ticketMask}>
+          <Image src={image} alt={alt} fill placeholder="blur" sizes="(min-width: 768px) 48vw, 100vw" className={photoClass} />
         </div>
-        <div className="mt-4 space-y-2.5">
+      </div>
+      <span className="absolute -top-5 right-6 flex h-14 w-14 rotate-12 items-center justify-center rounded-2xl gradient-success text-white shadow-elegant" aria-hidden>
+        <Gift className="h-7 w-7" />
+      </span>
+      <FloatCard className="absolute -bottom-16 left-3 md:-left-8 md:bottom-8">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-semibold">Rewards balance</p>
+          <Gift className="h-4 w-4 text-success" />
+        </div>
+        <div className="mt-2.5 space-y-1.5">
           {[
             { t: "Cashback", s: "Eligible bill payment" },
             { t: "Referral bonus", s: "A friend made their first payment" },
           ].map((r) => (
-            <div key={r.t} className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-success/15"><Check className="h-4 w-4 text-success" aria-hidden /></span>
-              <div className="leading-tight">
-                <p className="text-sm font-semibold">{r.t}</p>
-                <p className="text-xs text-muted-foreground">{r.s}</p>
+            <div key={r.t} className="flex items-center gap-2.5 rounded-xl bg-secondary/70 p-2">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success/15"><Check className="h-3 w-3 text-success" /></span>
+              <div className="min-w-0 leading-tight">
+                <p className="text-xs font-semibold">{r.t}</p>
+                <p className="truncate text-[11px] text-muted-foreground">{r.s}</p>
               </div>
             </div>
           ))}
         </div>
-      </div>
-    );
-  }
-  return (
-    <div className="rounded-3xl border bg-card p-5 text-center shadow-card">
-      <p className="text-sm font-semibold">Enter your transaction PIN</p>
-      <div className="mt-4 flex justify-center gap-3" aria-hidden>
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className={`h-4 w-4 rounded-full ${i < 3 ? "gradient-primary" : "border-2 border-border"}`} />
-        ))}
-      </div>
-      <div className="mt-5 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-        <Timer className="h-3.5 w-3.5" aria-hidden /> Auto sign-out when inactive
-      </div>
+      </FloatCard>
     </div>
   );
 }
+
+/** Security: a leaf-cut photo lifted off a dark "vault" slab, with a protected chip and the PIN pad. */
+function SecurityArt({ image, alt }: Photo) {
+  return (
+    <div className="relative isolate mx-auto mb-14 w-full max-w-xl pb-5 pl-5 sm:pb-8 sm:pl-8 md:mb-0 md:max-w-none">
+      <div className="absolute bottom-0 left-0 right-8 top-8 -z-10 overflow-hidden rounded-[2rem] gradient-wallet sm:right-12 sm:top-12" aria-hidden>
+        <div className="absolute inset-0 bg-[radial-gradient(hsl(0_0%_100%/0.22)_1px,transparent_1px)] [background-size:16px_16px]" />
+      </div>
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] rounded-bl-[4.5rem] rounded-tr-[4.5rem] shadow-elegant md:rounded-bl-[6rem] md:rounded-tr-[6rem]">
+        <Image src={image} alt={alt} fill placeholder="blur" sizes="(min-width: 768px) 48vw, 100vw" className={photoClass} />
+        <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-slate-950/45 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md" aria-hidden>
+          <ShieldCheck className="h-3.5 w-3.5 text-success" /> Protected
+        </span>
+      </div>
+      <FloatCard className="absolute -bottom-20 right-3 text-center md:-right-10 md:bottom-10">
+        <p className="text-xs font-semibold">Enter your transaction PIN</p>
+        <div className="mt-3 flex justify-center gap-2.5">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={`h-3.5 w-3.5 rounded-full ${i < 3 ? "gradient-primary" : "border-2 border-border"}`} />
+          ))}
+        </div>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <Timer className="h-3 w-3" /> Auto sign-out when inactive
+        </p>
+      </FloatCard>
+    </div>
+  );
+}
+
+const spotlightArt: Record<SpotlightId, (photo: Photo) => ReactNode> = {
+  wallet: WalletArt,
+  verified: VerifiedArt,
+  rewards: RewardsArt,
+  security: SecurityArt,
+};
 
 export default function Features() {
   return (
@@ -230,7 +302,7 @@ export default function Features() {
             </div>
           </div>
           <div className="animate-fade-in-up" style={{ animationDelay: "150ms" }}>
-            <PhonePreview />
+            <HeroArt image={featuresHeroImg} alt="Woman smiling at her phone on a sofa in a bright living room" />
           </div>
         </div>
       </section>
@@ -267,6 +339,7 @@ export default function Features() {
       <div className="space-y-4 md:space-y-0">
         {spotlights.map((s, i) => {
           const Icon = s.icon;
+          const Art = spotlightArt[s.id];
           return (
             <section key={s.id} id={s.id} className={`scroll-mt-32 py-10 md:py-20 ${i % 2 === 0 ? "bg-secondary/30 md:border-y" : ""}`}>
               <div className="container grid gap-8 md:grid-cols-2 md:items-center lg:gap-16">
@@ -285,8 +358,8 @@ export default function Features() {
                     ))}
                   </ul>
                 </div>
-                <div className={`mx-auto w-full max-w-sm ${i % 2 === 1 ? "md:order-1" : ""}`}>
-                  <SpotlightArt id={s.id} />
+                <div className={i % 2 === 1 ? "md:order-1" : ""}>
+                  <Art image={s.image} alt={s.imageAlt} />
                 </div>
               </div>
             </section>
