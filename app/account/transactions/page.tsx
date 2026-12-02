@@ -1,5 +1,6 @@
 "use client";
 import { useState, useCallback } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useTransactions } from "@/hooks/useGapcastle";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,13 @@ import { printReceipt } from "@/lib/receipt";
 const deliveryIcons = { Zap, GraduationCap, Tv, Smartphone, ShieldCheck, Globe, Droplets, Flame, KeyRound } as const;
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://gapcastle.test/api/v1";
+
+const typeFilters = [
+  { value: "all", label: "All transactions", chip: "All" },
+  { value: "bill_payment", label: "Bill payments", chip: "Bills" },
+  { value: "wallet_funding", label: "Wallet funding", chip: "Funding" },
+  { value: "cashback", label: "Cashback", chip: "Cashback" },
+];
 
 // ─── Status helpers ───────────────────────────────────────────
 const statusConfig: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
@@ -88,13 +96,38 @@ export default function Transactions() {
   const [type, setType] = useState("all");
   const [selectedTxn, setSelectedTxn] = useState<any>(null);
   const [showReport, setShowReport] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  // ?ref= opens one receipt straight away (the dashboard's recent rows link
+  // here), instead of leaving the customer to find it again in the list.
+  const linkedRef = searchParams?.get("ref") ?? null;
+  const [linkDismissed, setLinkDismissed] = useState(false);
+  const linkedTxn = linkedRef && !linkDismissed
+    ? txns.find((t: any) => t.reference === linkedRef) ?? null
+    : null;
+  const shownTxn = selectedTxn ?? linkedTxn;
+
+  /** Closing a linked receipt returns to where the link was tapped. */
+  const closeReceipt = () => {
+    if (selectedTxn) {
+      setSelectedTxn(null);
+      return;
+    }
+    setLinkDismissed(true);
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.replace("/account/transactions");
+    }
+  };
   const [copied, setCopied] = useState(false);
   const [tokenCopied, setTokenCopied] = useState(false);
 
   // Fetch detailed transaction when a transaction is selected
-  const { data: txnDetail, isLoading: isLoadingDetail } = useTransactionDetail(selectedTxn?.reference || null);
+  const { data: txnDetail, isLoading: isLoadingDetail } = useTransactionDetail(shownTxn?.reference || null);
 
-  const activeTxn = txnDetail || selectedTxn;
+  const activeTxn = txnDetail || shownTxn;
 
   const filtered = txns.filter((t: any) => {
     if (type !== "all" && t.type !== type) return false;
@@ -192,17 +225,33 @@ export default function Transactions() {
 
   return (
     <>
-      <div className="mx-auto max-w-5xl space-y-6 animate-fade-in">
+      <div className="space-y-6 animate-fade-in">
         {/* ─── Header ────────────────────────────────────────── */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        {/* On phones the app bar already says "History". */}
+        <div className="hidden flex-col gap-4 sm:flex-row sm:items-end sm:justify-between md:flex">
           <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Transactions</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Your complete payment history.</p>
+            <h1 className="text-2xl font-bold">Transactions</h1>
+            <p className="text-sm text-muted-foreground">Your complete payment history.</p>
           </div>
         </div>
 
         {/* ─── Filters ───────────────────────────────────────── */}
         <div className="flex flex-col gap-3 sm:flex-row">
+          {/* Phones: swipeable filter chips instead of a dropdown. */}
+          <div role="radiogroup" aria-label="Transaction type" className="no-scrollbar snap-row -mx-4 order-2 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:hidden">
+            {typeFilters.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                role="radio"
+                aria-checked={type === f.value}
+                onClick={() => setType(f.value)}
+                className={`pressable shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${type === f.value ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground"}`}
+              >
+                {f.chip}
+              </button>
+            ))}
+          </div>
           <div className="relative flex-1">
             <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -214,14 +263,13 @@ export default function Transactions() {
             />
           </div>
           <Select value={type} onValueChange={setType}>
-            <SelectTrigger id="txn-type-filter" className="h-11 rounded-xl sm:w-52 bg-card border shadow-sm">
+            <SelectTrigger id="txn-type-filter" className="hidden h-11 rounded-xl sm:flex sm:w-52 bg-card border shadow-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All transactions</SelectItem>
-              <SelectItem value="bill_payment">Bill payments</SelectItem>
-              <SelectItem value="wallet_funding">Wallet funding</SelectItem>
-              <SelectItem value="cashback">Cashback</SelectItem>
+              {typeFilters.map((f) => (
+                <SelectItem key={f.value} value={f.value}>{f.label}</SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -280,8 +328,9 @@ export default function Transactions() {
       </div>
 
       {/* ─── Transaction Detail / Receipt Dialog ───────────── */}
-      <Dialog open={!!selectedTxn && !showReport} onOpenChange={(open) => !open && setSelectedTxn(null)}>
-        <DialogContent className="max-w-md rounded-2xl p-0 max-h-[90vh] overflow-y-auto overflow-x-hidden">
+      <Dialog open={!!shownTxn && !showReport} onOpenChange={(open) => !open && closeReceipt()}>
+        <DialogContent className="sheet-on-mobile max-w-md rounded-2xl p-0 max-h-[90vh] overflow-y-auto overflow-x-hidden">
+          <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-muted sm:hidden" aria-hidden />
           {/* Hidden, so the header's tint reaches the top edge of the dialog. */}
           <DialogTitle className="sr-only">Transaction Receipt</DialogTitle>
           {activeTxn && (() => {

@@ -41,6 +41,8 @@ const pageTitles: Record<string, string> = {
   "/account/wallet": "Wallet",
   "/account/transactions": "History",
   "/account/rewards": "Rewards",
+  "/account/services/success": "Payment",
+  "/account/services/failed": "Payment",
   "/account/services": "Pay Bills",
   "/account/support/new": "New Ticket",
   "/account/support": "Support",
@@ -59,6 +61,24 @@ const pageTitles: Record<string, string> = {
   "/account/credit-check": "Credit Check",
   "/account/verify": "Verification",
 };
+
+/**
+ * Task screens: a payment, a transfer, a ticket. Like a native app, these hide
+ * the tab bar so the screen's own action bar (Continue, Pay, Send) sits at the
+ * bottom and a stray tap can't abandon a half-finished payment.
+ */
+const taskScreens = [
+  "/account/airtime", "/account/data", "/account/cable", "/account/electricity", "/account/internet",
+  "/account/education", "/account/insurance", "/account/water", "/account/gas", "/account/collection",
+  "/account/kyc", "/account/credit-check", "/account/verify", "/account/wallet/transfer",
+];
+
+function isTaskScreen(pathname: string): boolean {
+  return taskScreens.some((path) => pathname === path || pathname.startsWith(`${path}/`))
+    // Each service and payment result under /account/services, and each ticket, but not the lists.
+    || pathname.startsWith("/account/services/")
+    || pathname.startsWith("/account/support/");
+}
 
 function titleFor(pathname: string): string {
   const match = Object.keys(pageTitles)
@@ -108,6 +128,9 @@ export function AccountShell({ children, user }: AccountShellProps) {
   const userInitial = userName.charAt(0).toUpperCase();
   const firstName = userName.split(" ")[0];
   const isHome = pathname === "/account";
+  // Tab roots are where the tab bar leads; like native apps they have no back button.
+  const isTabRoot = tabBarNav.some((item) => item.to === pathname);
+  const showTabBar = !isTaskScreen(pathname ?? "");
 
   // The bonus is whatever an admin has set; hide the promo while it is paused.
   const { data: rewards } = useRewardsSummary();
@@ -144,8 +167,11 @@ export function AccountShell({ children, user }: AccountShellProps) {
       <Link prefetch={false}
         href={item.to}
         onClick={onClick}
+        title={item.label}
+        aria-label={item.label}
         className={cn(
-          "group relative flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-medium transition-all duration-300 overflow-hidden",
+          // Tablets (md) get an icon rail; the labels show from lg.
+          "group relative flex items-center justify-center rounded-xl px-0 py-1 text-[13px] font-medium transition-all duration-300 overflow-hidden lg:justify-between lg:px-3",
           active
             ? "text-white"
             : "text-slate-300 hover:text-white"
@@ -163,19 +189,19 @@ export function AccountShell({ children, user }: AccountShellProps) {
 
         <div className="relative flex items-center gap-3">
           <div className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-[10px] transition-all duration-300 shadow-sm",
+            "flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-300 shadow-sm",
             active
               ? item.color
                 ? cn("bg-gradient-to-br", item.color, "text-white shadow-md")
                 : "bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-indigo-500/25"
               : "bg-white/[0.08] text-slate-400 group-hover:bg-white/[0.12] group-hover:text-white"
           )}>
-            <Icon className="h-4 w-4" />
+            <Icon className="h-3.5 w-3.5" />
           </div>
-          <span className="truncate tracking-wide">{item.label}</span>
+          <span className="hidden truncate tracking-wide lg:inline">{item.label}</span>
         </div>
 
-        {active && <ChevronRight className="relative h-4 w-4 text-white/50" />}
+        {active && <ChevronRight className="relative hidden h-4 w-4 text-white/50 lg:block" />}
       </Link>
     );
   };
@@ -185,47 +211,47 @@ export function AccountShell({ children, user }: AccountShellProps) {
       <SessionTimeout />
 
       {/* ═══════════ Desktop Sidebar ═══════════ */}
-      <aside className="sticky top-0 hidden h-screen w-[280px] shrink-0 flex-col md:flex overflow-hidden bg-gradient-to-b from-[#0B0F19] to-[#111827]">
+      <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col md:flex lg:w-[280px] overflow-hidden bg-gradient-to-b from-[#0B0F19] to-[#111827]">
 
         {/* Decorative background elements */}
         <div className="absolute top-0 left-0 w-full h-[300px] bg-gradient-to-br from-indigo-600/20 to-purple-600/20 blur-3xl opacity-50 pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-full h-[300px] bg-gradient-to-tl from-blue-600/10 to-transparent blur-3xl opacity-50 pointer-events-none" />
 
-        <div className="relative z-10 h-[70px] flex shrink-0 items-center px-6 py-1.5 border-b border-white/[0.05]">
+        <div className="relative z-10 h-16 flex shrink-0 items-center justify-center px-2 py-1.5 border-b border-white/[0.05] lg:justify-start lg:px-6">
           <Link prefetch={false} href="/account" className="brightness-300 contrast-150 iinvert filter">
             <Logo />
           </Link>
         </div>
 
-        <div className="relative z-10 flex-1 overflow-y-auto py-6 px-4 custom-scrollbar">
+        <div className="relative z-10 flex-1 overflow-y-auto py-4 px-3 custom-scrollbar lg:px-4">
 
-          <div className="mb-8">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+          <div className="mb-5">
+            <p className="mb-2 hidden px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 lg:block">
               Overview
             </p>
-            <nav className="space-y-1">
+            <nav className="space-y-0.5">
               {mainNav.map((item) => (
                 <SideNavItem key={item.to} item={item} />
               ))}
             </nav>
           </div>
 
-          <div className="mb-8">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+          <div className="mb-5">
+            <p className="mb-2 hidden px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 lg:block">
               Buy Services
             </p>
-            <nav className="space-y-1">
+            <nav className="space-y-0.5">
               {servicesNav.map((item) => (
                 <SideNavItem key={item.to} item={item} />
               ))}
             </nav>
           </div>
 
-          <div className="mb-6">
-            <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500">
+          <div>
+            <p className="mb-2 hidden px-3 text-[10px] font-bold uppercase tracking-[0.15em] text-slate-500 lg:block">
               Account
             </p>
-            <nav className="space-y-1">
+            <nav className="space-y-0.5">
               {generalNav.map((item) => (
                 <SideNavItem key={item.to} item={item} />
               ))}
@@ -233,41 +259,35 @@ export function AccountShell({ children, user }: AccountShellProps) {
           </div>
         </div>
 
-        {/* Promo Card */}
+        {/* Refer & Earn: one slim row, hidden on short screens so the menu above never scrolls. */}
         {showReferralPromo && (
-        <div className="relative z-10 px-4 pb-4">
-          <div className="rounded-2xl bg-gradient-to-br from-white/10 to-white/5 p-4 border border-white/10 relative overflow-hidden backdrop-blur-md shadow-2xl">
-            <div className="absolute -top-4 -right-4 p-4 opacity-[0.15] rotate-12">
-              <Gift className="h-24 w-24 text-white" />
-            </div>
-            <div className="relative">
-              <div className="flex items-center gap-2 mb-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400 to-purple-500 text-white shadow-lg">
-                  <Sparkles className="h-3.5 w-3.5" />
-                </div>
-                <p className="text-[13px] font-bold text-white tracking-wide">Refer & Earn</p>
-              </div>
-              <p className="text-[11px] text-slate-300 mb-4 leading-relaxed font-medium">
-                {referralProgram
-                  ? `Invite friends and earn a ${formatNaira(referralProgram.reward_amount)} bonus for each successful referral.`
-                  : "Invite friends and earn a bonus for each successful referral."}
-              </p>
-              <Button size="sm" className="w-full text-xs h-9 rounded-xl bg-white text-indigo-950 hover:bg-slate-100 hover:text-indigo-900 font-bold shadow-lg transition-all hover:scale-[1.02]" asChild>
-                <Link prefetch={false} href="/account/rewards">Invite Friends</Link>
-              </Button>
-            </div>
+          <div className="relative z-10 px-4 pb-3 max-lg:hidden [@media(max-height:940px)]:hidden">
+            <Link prefetch={false}
+              href="/account/rewards"
+              className="group flex items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-br from-white/10 to-white/5 p-3 transition-colors hover:from-white/15 hover:to-white/10"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-400 to-purple-500 text-white shadow-lg">
+                <Sparkles className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block text-[13px] font-bold text-white">Refer &amp; Earn</span>
+                <span className="block truncate text-[11px] text-slate-300">
+                  {referralProgram ? `${formatNaira(referralProgram.reward_amount)} for each friend` : "A bonus for each friend"}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-white/40 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </div>
-        </div>
         )}
 
         {/* User Profile Footer */}
-        <div className="relative z-10 border-t border-white/[0.05] p-4 bg-black/20 backdrop-blur-sm">
-          <div className="flex items-center justify-between">
+        <div className="relative z-10 border-t border-white/[0.05] px-3 py-3 bg-black/20 backdrop-blur-sm lg:px-4">
+          <div className="flex flex-col items-center gap-2 lg:flex-row lg:justify-between">
             <div className="flex items-center gap-3 overflow-hidden">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-sm font-bold shadow-[0_0_15px_rgba(99,102,241,0.5)] border border-white/10">
                 {userInitial}
               </div>
-              <div className="truncate">
+              <div className="hidden truncate lg:block">
                 <p className="truncate text-sm font-semibold text-white tracking-wide">{userName}</p>
                 <p className="truncate text-[11px] text-slate-400">{userEmail}</p>
               </div>
@@ -276,6 +296,7 @@ export function AccountShell({ children, user }: AccountShellProps) {
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition-all"
               onClick={handleSignOut}
               title="Sign out"
+              aria-label="Sign out"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -302,6 +323,8 @@ export function AccountShell({ children, user }: AccountShellProps) {
                   <p className="truncate text-[15px] font-bold text-slate-900">Hi, {firstName}</p>
                 </div>
               </div>
+            ) : isTabRoot ? (
+              <p className="min-w-0 flex-1 truncate pl-1.5 text-[19px] font-bold tracking-tight text-slate-900">{titleFor(pathname ?? "")}</p>
             ) : (
               <>
                 <button type="button" onClick={goBack} aria-label="Go back" className="pressable flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100">
@@ -320,9 +343,10 @@ export function AccountShell({ children, user }: AccountShellProps) {
           </div>
         </header>
 
-        {/* Bottom padding keeps the last row clear of the tab bar on phones. */}
-        <main className="flex-1 p-4 pb-tabbar md:p-8 md:pb-8">
-          <div className="mx-auto max-w-7xl">
+        {/* Bottom padding keeps the last row clear of the tab bar on phones, or the home indicator on task screens. */}
+        <main className={cn("flex-1 p-4 md:p-8 md:pb-8", showTabBar ? "pb-tabbar" : "pb-[calc(1rem+env(safe-area-inset-bottom))]")}>
+          {/* One column for every page: pages align to its left edge rather than centring themselves. */}
+          <div className="mx-auto max-w-6xl">
             {children}
           </div>
         </main>
@@ -390,11 +414,12 @@ export function AccountShell({ children, user }: AccountShellProps) {
           </DrawerContent>
         </Drawer>
 
-        <InstallPrompt className="bottom-above-tabbar md:bottom-6" />
+        <InstallPrompt className={showTabBar ? "bottom-above-tabbar md:bottom-6" : "max-md:hidden md:bottom-6"} />
 
         {/* ═══════════ Mobile Tab Bar ═══════════ */}
         <nav
           aria-label="Main"
+          hidden={!showTabBar}
           className="app-chrome fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/70 bg-white/95 pb-safe shadow-[0_-4px_16px_-8px_rgba(15,23,42,0.12)] backdrop-blur-xl md:hidden"
         >
           <div className="mx-auto grid max-w-md grid-cols-5 items-end">

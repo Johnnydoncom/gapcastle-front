@@ -258,7 +258,8 @@ export function TransactionPinDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!busy && !next) close(); }}>
-      <DialogContent className="sm:max-w-sm">
+      {/* Phones: inset with rounded corners rather than edge to edge. */}
+      <DialogContent className="w-[calc(100%-2rem)] rounded-3xl sm:w-full sm:max-w-sm sm:rounded-lg">
         <DialogHeader>
           <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary">
             <LockKeyhole className="h-5 w-5" />

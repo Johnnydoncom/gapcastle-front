@@ -9,7 +9,7 @@ import { newIdempotencyKey } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatNaira } from "@/lib/format";
-import { ArrowLeft, CheckCircle2, Loader2, UserCheck, Camera, Check, ChevronsUpDown } from "lucide-react";
+import { CheckCircle2, Loader2, UserCheck, Camera, Check, ChevronsUpDown } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -23,6 +23,9 @@ import { TransactionReport } from "@/components/TransactionReport";
 import { ReviewAndPay, type OrderSummaryItem } from "@/components/ReviewAndPay";
 import { openGatewayModal } from "@/lib/gateway-sdk";
 import { TransactionPinDialog } from "@/components/TransactionPinDialog";
+import { FlowHeader } from "@/components/FlowHeader";
+import { FlowAside } from "@/components/FlowAside";
+import { useStepHistory } from "@/hooks/useStepHistory";
 import { TransactionPinError, assertPinAccepted } from "@/lib/transaction-pin";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { CameraCapture } from "@/components/ui/CameraCapture";
@@ -139,6 +142,27 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
 
   // Clean up polling on unmount
   useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+
+  /** Back to a blank form after a finished verification ("Done" / "Pay Another"). */
+  const resetFlow = () => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    setStep(1);
+    setFormValues({});
+    setResultTxn(null);
+    setSelectedProduct(null);
+    setTxnStatus("processing");
+  };
+
+  // Back (app bar, gesture, hardware) from Review returns to the details with
+  // everything still filled in; from the receipt it starts afresh.
+  const returnToStart = useStepHistory(step, () => {
+    if (step === 3) {
+      resetFlow();
+      return;
+    }
+    setPinOpen(false);
+    setStep(1);
+  });
 
   // NUBAN lookups need the bank's code. The list is the one withdrawals use;
   // if it cannot load, the field falls back to typing the code.
@@ -447,7 +471,7 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
     const isSuccess = txnStatus === "successful";
 
     return (
-      <div className="mx-auto max-w-md py-8 animate-in fade-in zoom-in duration-300">
+      <div className="mx-auto max-w-md py-2 animate-in fade-in zoom-in duration-300 md:mx-0 md:py-2">
         <div className="rounded-2xl border bg-card shadow-card relative overflow-hidden">
 
           {/* Colour band at top changes with status */}
@@ -561,29 +585,22 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
             <div className="mt-6 flex gap-3">
               <Button
                 variant="outline"
-                className="flex-1 font-semibold"
-                onClick={() => router.push("/account/transactions")}
+                className="h-12 flex-1 font-semibold md:h-10"
+                onClick={() => router.replace("/account/transactions")}
               >
                 View History
               </Button>
               {isFailed ? (
                 <Button
-                  className="flex-1 font-semibold bg-destructive hover:bg-destructive/90"
+                  className="h-12 flex-1 font-semibold bg-destructive hover:bg-destructive/90 md:h-10"
                   onClick={() => { setStep(2); setTxnStatus("processing"); setTxnErrorMessage(null); }}
                 >
                   Try Again
                 </Button>
               ) : (
                 <Button
-                  className="flex-1 font-semibold"
-                  onClick={() => {
-                    if (pollRef.current) clearInterval(pollRef.current);
-                    setStep(1);
-                    setFormValues({});
-                    setResultTxn(null);
-                    setSelectedProduct(null);
-                    setTxnStatus("processing");
-                  }}
+                  className="h-12 flex-1 font-semibold md:h-10"
+                  onClick={returnToStart}
                 >
                   {isProcessing ? "Pay Another" : "Done"}
                 </Button>
@@ -731,33 +748,20 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
 
   // ── Steps 1 & 2 ───────────────────────────────────────────────────────────
   return (
-    <div className="mx-auto w-full max-w-2xl sm:space-y-4">
-      <div className="rounded-none border-x-0 border-t-0 border-b bg-card pb-6 sm:rounded-3xl sm:border sm:shadow-card sm:pb-8">
-        {/* App-like Header */}
-        <div className="mb-6 flex items-center justify-between border-b bg-muted/20 p-4 sm:px-8 sm:py-5">
-          <div className="flex items-center gap-4">
-            <button onClick={() => step === 2 ? setStep(1) : router.push("/account/services")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background text-foreground shadow-sm ring-1 ring-border transition hover:bg-muted">
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div className="flex flex-col">
-              <h1 className="text-lg font-bold leading-none tracking-tight sm:text-xl">KYC Verification</h1>
-              <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <span className={step === 1 ? 'text-primary font-bold' : ''}>Step {step}</span>
-                <span>&middot;</span>
-                <span>{step === 1 ? "Fill details" : "Review"}</span>
-              </div>
-            </div>
-          </div>
+    // Phones: a full-bleed screen under the app bar. md+: a card, with a help panel beside it on xl.
+    <div className="xl:flex xl:items-start xl:gap-6">
+    <div className="-mx-4 -mb-[calc(1rem+env(safe-area-inset-bottom))] -mt-4 max-w-2xl md:mx-0 md:mb-0 md:mt-0 md:w-full md:space-y-4">
+      <div className="flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] flex-col bg-card md:block md:min-h-0 md:rounded-3xl md:border md:pb-8 md:shadow-card">
+        <FlowHeader
+          title="KYC Verification"
+          step={step === 2 ? 2 : 1}
+          balance={balance}
+          onBack={step === 2 ? returnToStart : () => router.push("/account/services")}
+        />
 
-          <div className="flex flex-col items-end justify-center rounded-xl bg-primary/5 px-3 py-1.5 text-right ring-1 ring-primary/10">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-primary/70">Balance</span>
-            <span className="text-sm font-black tracking-tight text-primary sm:text-base">{formatNaira(balance)}</span>
-          </div>
-        </div>
-
-        <div className="px-4 sm:px-8">
+        <div className="flex flex-1 flex-col px-4 md:block md:px-8">
           {step === 1 && (
-            <form onSubmit={onReview} className="space-y-6 animate-in fade-in duration-300">
+            <form onSubmit={onReview} className="flex flex-1 flex-col space-y-6 animate-in fade-in duration-300 md:block">
               {/* Country Selection */}
               <div className="space-y-3">
                 <Label className="text-base font-semibold">1. Select Country</Label>
@@ -842,9 +846,12 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
                 </div>
               )}
 
-              <Button type="submit" disabled={!selectedCountry || !selectedProduct} className="w-full h-12 text-base font-semibold" size="lg">
-                Continue to Review
-              </Button>
+              {/* Phones: pinned to the bottom of the screen, like a native action bar. */}
+              <div className="sticky bottom-0 z-10 -mx-4 mt-auto border-t bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                <Button type="submit" disabled={!selectedCountry || !selectedProduct} className="w-full h-12 text-base font-semibold" size="lg">
+                  Continue to Review
+                </Button>
+              </div>
             </form>
           )}
 
@@ -860,7 +867,7 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
               gateways={gateways}
               selectedGatewayId={selectedGatewayId}
               onSelectGateway={setSelectedGatewayId}
-              onEdit={() => setStep(1)}
+              onEdit={returnToStart}
               onPay={() => handlePay()}
               submitting={submitting}
               paymentStatusLabel={paymentStatusLabel}
@@ -891,6 +898,8 @@ export function KycFlow({ initialProviders = [], initialWallet }: KycFlowProps) 
           )}
         </DialogContent>
       </Dialog>
+    </div>
+    <FlowAside balance={balance} step={step === 2 ? 2 : 1} />
     </div>
   );
 }

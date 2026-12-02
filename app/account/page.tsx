@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { useWallet, useProfile, useTransactions, useServices } from "@/hooks/useGapcastle";
 import { formatNaira, formatDate } from "@/lib/format";
 import { getServiceUi } from "@/lib/services";
@@ -10,7 +11,10 @@ import {
   CheckCircle2, Clock, XCircle, RefreshCw, Wallet, Gift,
   ArrowDownLeft, Send,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+/** Remembers "hide balance" on this device, as banking apps do. */
+const HIDE_BALANCE_KEY = "gc:hide-balance";
 
 /** Derive colour + icon from transaction type / status */
 function getTxnMeta(t: any): {
@@ -73,25 +77,48 @@ function StatusBadge({ status }: { status: string }) {
 export default function Dashboard() {
   const { data: wallet } = useWallet();
   const { data: profile } = useProfile();
+  const { data: session } = useSession();
+  // The profile can lag the session on first paint; the session name is always there.
+  const firstName = (profile?.full_name || session?.user?.name || "").split(" ")[0] || "there";
   const { data: txns } = useTransactions(5);
   const { data: services, isLoading: servicesLoading } = useServices();
   const [hide, setHide] = useState(false);
 
+  // Read after mount: localStorage doesn't exist during the server render.
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHide(window.localStorage.getItem(HIDE_BALANCE_KEY) === "1");
+    } catch {
+      // Storage blocked (private mode): the balance just shows.
+    }
+  }, []);
+
+  const toggleHide = () => {
+    const next = !hide;
+    setHide(next);
+    try {
+      window.localStorage.setItem(HIDE_BALANCE_KEY, next ? "1" : "0");
+    } catch {
+      // Storage blocked: the choice lasts for this visit only.
+    }
+  };
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="space-y-6">
       {/* On phones the app bar already greets the user. */}
       <div className="hidden md:block">
-        <h1 className="text-2xl font-bold">Hi, {profile?.full_name?.split(" ")[0] || "there"} 👋</h1>
+        <h1 className="text-2xl font-bold">Hi, {firstName} 👋</h1>
         <p className="text-sm text-muted-foreground">Here&apos;s what&apos;s happening with your account today.</p>
       </div>
 
       {/* Wallet card */}
       <div className="grid gap-4 md:grid-cols-3">
-        <div className="relative overflow-hidden md:col-span-2 rounded-3xl gradient-wallet p-5 text-white shadow-elegant md:p-6">
+        <div className="relative overflow-hidden md:col-span-2 rounded-3xl gradient-wallet p-5 text-white shadow-elegant md:rounded-2xl md:p-6">
           <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
           <div className="flex items-center justify-between">
             <p className="text-xs uppercase tracking-wider opacity-80">Wallet balance</p>
-            <button type="button" onClick={() => setHide(!hide)} aria-label={hide ? "Show balance" : "Hide balance"} className="rounded-full p-1.5 opacity-70 hover:opacity-100">
+            <button type="button" onClick={toggleHide} aria-label={hide ? "Show balance" : "Hide balance"} className="rounded-full p-1.5 opacity-70 hover:opacity-100">
               {hide ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
@@ -118,15 +145,19 @@ export default function Dashboard() {
           <div className="mt-6 hidden flex-wrap gap-3 md:flex">
             <Link prefetch={false} href="/account/wallet"><Button variant="secondary" className="gap-2"><Plus className="h-4 w-4" />Fund wallet</Button></Link>
             <Link prefetch={false} href="/account/wallet/transfer"><Button variant="outline" className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"><Send className="h-4 w-4" />Transfer</Button></Link>
-            <Link prefetch={false} href="/account/services"><Button variant="outline" className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white">Pay a bill</Button></Link>
+            <Link prefetch={false} href="/account/services"><Button variant="outline" className="gap-2 border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"><CircleDollarSign className="h-4 w-4" />Pay a bill</Button></Link>
           </div>
         </div>
-        {/* display only on desktop devices and remove on mobile devices */}
-        <div className="rounded-2xl border bg-card p-6 shadow-card hidden md:block">
-          <p className="text-xs uppercase tracking-wider text-muted-foreground">Rewards balance</p>
-          <p className="mt-2 text-3xl font-bold text-success">{formatNaira(wallet?.cashback_balance ?? 0)}</p>
-          <Link prefetch={false} href="/account/rewards" className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
-            View rewards <ArrowUpRight className="h-3 w-3" />
+        {/* Desktop only; phones show the rewards balance inside the wallet card. */}
+        <div className="hidden flex-col rounded-2xl border bg-card p-6 shadow-card md:flex">
+          <div className="flex items-center justify-between">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground">Rewards balance</p>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success"><Gift className="h-4 w-4" /></span>
+          </div>
+          <p className="mt-1 text-3xl font-bold tabular-nums text-success">{hide ? "₦••••" : formatNaira(wallet?.cashback_balance ?? 0)}</p>
+          <p className="mt-1 text-sm text-muted-foreground">Cashback and referral bonuses, ready to move to your wallet.</p>
+          <Link prefetch={false} href="/account/rewards" className="mt-auto pt-4">
+            <Button variant="outline" className="w-full gap-1.5">View rewards <ArrowUpRight className="h-3.5 w-3.5" /></Button>
           </Link>
         </div>
       </div>
@@ -188,7 +219,7 @@ export default function Dashboard() {
               return (
                 <li key={t.id}>
                   <Link prefetch={false}
-                    href="/account/transactions"
+                    href={t.reference ? `/account/transactions?ref=${encodeURIComponent(t.reference)}` : "/account/transactions"}
                     className="flex items-center gap-3.5 px-5 py-4 transition-colors hover:bg-muted/40 active:bg-muted/60 sm:gap-4"
                   >
                     {/* Service icon */}

@@ -54,7 +54,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-4" aria-busy="true">
+      <div className="max-w-4xl space-y-4" aria-busy="true">
         <div className="h-28 animate-pulse rounded-2xl bg-secondary" />
         <div className="h-24 w-3/4 animate-pulse rounded-2xl bg-secondary" />
         <div className="ml-auto h-20 w-2/3 animate-pulse rounded-2xl bg-secondary" />
@@ -152,11 +152,12 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="max-w-4xl space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 shadow-card sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between md:p-6">
         <div className="flex items-start gap-4">
-          <Button asChild variant="ghost" size="icon" className="mt-1 shrink-0 rounded-full">
+          {/* Phones use the app bar's back button. */}
+          <Button asChild variant="ghost" size="icon" className="mt-1 hidden shrink-0 rounded-full md:inline-flex">
             <Link href="/account/support" aria-label="Back to support tickets">
               <ArrowLeft className="h-5 w-5" />
             </Link>

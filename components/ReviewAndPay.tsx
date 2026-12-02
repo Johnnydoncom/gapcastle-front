@@ -81,6 +81,7 @@ export function ReviewAndPay({
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-base font-bold">Order Summary</h3>
           <button
+            type="button"
             onClick={onEdit}
             className="inline-flex items-center gap-1 rounded-full bg-background px-3 py-1 text-xs font-semibold text-primary ring-1 ring-border transition hover:bg-primary/5"
           >
@@ -146,6 +147,7 @@ export function ReviewAndPay({
             return (
               <button
                 key={gateway.id}
+                type="button"
                 onClick={() => onSelectGateway(gateway.id)}
                 className={`flex w-full items-center justify-between rounded-xl border-2 p-4 transition-all ${
                   selected
@@ -189,8 +191,8 @@ export function ReviewAndPay({
         </div>
       </div>
 
-      {/* Pay Button */}
-      <div className="pt-2">
+      {/* Pay button. Phones: pinned to the bottom of the screen, like a native action bar. */}
+      <div className="sticky bottom-0 z-10 -mx-4 border-t bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-2 md:backdrop-blur-none">
         <Button
           className="w-full h-14 text-base font-bold shadow-lg shadow-primary/20"
           size="lg"
@@ -216,7 +218,7 @@ export function ReviewAndPay({
             {paymentStatusLabel}
           </p>
         )}
-        <div className="mt-3 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+        <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground md:mt-3 md:text-xs">
           <ShieldCheck className="h-3.5 w-3.5" />
           <span>Secured by 256-bit SSL encryption</span>
         </div>

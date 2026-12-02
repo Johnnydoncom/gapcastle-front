@@ -21,13 +21,14 @@ export default function SupportPage() {
     : tickets;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Support Tickets</h1>
+          {/* On phones the app bar already says "Support". */}
+          <h1 className="hidden text-2xl font-bold md:block">Support Tickets</h1>
           <p className="text-sm text-muted-foreground">Need help? We&apos;re here for you.</p>
         </div>
-        <Button asChild className="w-full sm:w-auto">
+        <Button asChild className="h-12 w-full sm:h-10 sm:w-auto">
           <Link href="/account/support/new">
             <Plus className="mr-2 h-4 w-4" /> New Ticket
           </Link>

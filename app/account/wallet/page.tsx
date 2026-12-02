@@ -293,12 +293,14 @@ export default function WalletPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 md:space-y-6">
+    <div className="space-y-4 md:space-y-6">
       <div className="hidden md:block">
         <h1 className="text-2xl font-bold">Wallet</h1>
         <p className="text-sm text-muted-foreground">Fund, transfer, and track your money.</p>
       </div>
 
+      {/* Large screens: balance card and recent activity side by side. */}
+      <div className="space-y-4 md:space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
       <section className="relative overflow-hidden rounded-3xl gradient-wallet p-4 text-white shadow-elegant sm:p-6">
         <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/[0.06]" />
         <div className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-indigo-400/10" />
@@ -390,6 +392,7 @@ export default function WalletPage() {
           </div>
         )}
       </section>
+      </div>
 
       <Dialog open={fundOpen} onOpenChange={setFundOpen}>
         <DialogContent className="max-h-[90dvh] grid-cols-[minmax(0,1fr)] overflow-y-auto max-sm:bottom-0 max-sm:left-0 max-sm:top-auto max-sm:max-w-none max-sm:translate-x-0 max-sm:translate-y-0 max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

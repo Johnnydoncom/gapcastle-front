@@ -92,15 +92,16 @@ export default function NewTicketPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <div className="flex items-center gap-4">
-        <Button asChild variant="ghost" size="icon" className="rounded-full">
+        {/* Phones use the app bar's back button and title. */}
+        <Button asChild variant="ghost" size="icon" className="hidden rounded-full md:inline-flex">
           <Link href="/account/support" aria-label="Back to support tickets">
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold">Open New Ticket</h1>
+          <h1 className="hidden text-2xl font-bold md:block">Open New Ticket</h1>
           <p className="text-sm text-muted-foreground">Please describe your issue in detail.</p>
         </div>
       </div>
@@ -167,7 +168,7 @@ export default function NewTicketPage() {
             </div>
 
             <div className="space-y-3">
-              <span className="text-sm font-medium">Attachments (Optional)</span>
+              <span className="block text-sm font-medium">Attachments (Optional)</span>
               <input
                 type="file"
                 ref={fileInputRef}
@@ -212,10 +213,11 @@ export default function NewTicketPage() {
           </fieldset>
 
           <div className="flex justify-end gap-2 border-t pt-6">
-            <Button asChild type="button" variant="ghost">
+            {/* Phones cancel with the app bar's back button. */}
+            <Button asChild type="button" variant="ghost" className="hidden sm:inline-flex">
               <Link href="/account/support">Cancel</Link>
             </Button>
-            <Button type="submit" disabled={isBusy || !category || !trimmedSubject || bodyTooShort}>
+            <Button type="submit" disabled={isBusy || !category || !trimmedSubject || bodyTooShort} className="h-12 w-full sm:h-10 sm:w-auto">
               {isBusy ? "Submitting..." : "Submit Ticket"}
             </Button>
           </div>

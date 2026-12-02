@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { formatNaira } from "@/lib/format";
 import {
-  ArrowLeft, CheckCircle2, Loader2, Wallet, Copy, Check,
+  CheckCircle2, Loader2, Wallet, Copy, Check,
   Zap, GraduationCap, Tv, Smartphone, ShieldCheck, Globe, Droplets, Flame, KeyRound, Download,
   FileText, BookmarkPlus,
 } from "lucide-react";
@@ -23,6 +23,9 @@ import { BeneficiarySelect } from "@/components/BeneficiarySelect";
 import { ReviewAndPay, type OrderSummaryItem } from "@/components/ReviewAndPay";
 import { openGatewayModal } from "@/lib/gateway-sdk";
 import { TransactionPinDialog } from "@/components/TransactionPinDialog";
+import { FlowHeader } from "@/components/FlowHeader";
+import { FlowAside } from "@/components/FlowAside";
+import { useStepHistory } from "@/hooks/useStepHistory";
 import { TransactionPinError, assertPinAccepted } from "@/lib/transaction-pin";
 import { getDeliveryDisplayInfo, getDeliveryColorClasses, formatTokenDisplay } from "@/lib/delivery-display";
 
@@ -206,6 +209,28 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
 
   // Clean up polling on unmount
   useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
+
+  /** Back to a blank form after a finished payment ("Done" / "Pay Another"). */
+  const resetFlow = () => {
+    if (pollRef.current) clearInterval(pollRef.current);
+    setStep(1);
+    reset(config?.defaultValues || {});
+    setVerifiedData(null);
+    setResultTxn(null);
+    setTxnStatus("processing");
+    setSaveBeneficiary(true);
+  };
+
+  // Back (app bar, gesture, hardware) from Review returns to the details with
+  // everything still filled in; from the receipt it starts a fresh payment.
+  const returnToStart = useStepHistory(step, () => {
+    if (step === 3) {
+      resetFlow();
+      return;
+    }
+    setPinOpen(false);
+    setStep(1);
+  });
 
   if (!config) {
     return <div className="p-8 text-center text-destructive font-semibold">Service configuration not found for: {category}</div>;
@@ -592,7 +617,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
     };
 
     return (
-      <div className="mx-auto max-w-md py-8 animate-in fade-in zoom-in duration-300">
+      <div className="mx-auto max-w-md py-2 animate-in fade-in zoom-in duration-300 md:mx-0 md:py-2">
         <div className="rounded-2xl border bg-card shadow-card relative overflow-hidden">
 
           {/* ── Colour band at top changes with status ── */}
@@ -630,7 +655,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
               <>
                 <h2 className="text-2xl font-extrabold tracking-tight">Payment Received!</h2>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Your payment was confirmed. We&apos;re now delivering your {title.toLowerCase()}&#8202;—&#8202;this usually takes a few seconds.
+                  Your payment was confirmed. We&apos;re now delivering your purchase&#8202;—&#8202;this usually takes a few seconds.
                 </p>
                 <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-600">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
@@ -641,7 +666,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
             {isSuccess && (
               <>
                 <h2 className="text-2xl font-extrabold tracking-tight text-emerald-600">Delivered!</h2>
-                <p className="mt-2 text-sm text-muted-foreground">Your {title.toLowerCase()} has been delivered successfully.</p>
+                <p className="mt-2 text-sm text-muted-foreground">Your purchase has been delivered successfully.</p>
               </>
             )}
             {isFailed && (
@@ -808,30 +833,22 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
             <div className="mt-6 flex gap-3">
               <Button
                 variant="outline"
-                className="flex-1 font-semibold"
-                onClick={() => router.push("/account/transactions")}
+                className="h-12 flex-1 font-semibold md:h-10"
+                onClick={() => router.replace("/account/transactions")}
               >
                 View History
               </Button>
               {isFailed ? (
                 <Button
-                  className="flex-1 font-semibold bg-destructive hover:bg-destructive/90"
+                  className="h-12 flex-1 font-semibold bg-destructive hover:bg-destructive/90 md:h-10"
                   onClick={() => { setStep(2); setTxnStatus("processing"); setTxnErrorMessage(null); }}
                 >
                   Try Again
                 </Button>
               ) : (
                 <Button
-                  className="flex-1 font-semibold"
-                  onClick={() => {
-                    if (pollRef.current) clearInterval(pollRef.current);
-                    setStep(1);
-                    reset(config?.defaultValues || {});
-                    setVerifiedData(null);
-                    setResultTxn(null);
-                    setTxnStatus("processing");
-                    setSaveBeneficiary(true);
-                  }}
+                  className="h-12 flex-1 font-semibold md:h-10"
+                  onClick={returnToStart}
                 >
                   {isProcessing ? "Pay Another" : "Done"}
                 </Button>
@@ -851,33 +868,20 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl sm:space-y-4">
-      <div className="rounded-none border-x-0 border-t-0 border-b bg-card pb-6 sm:rounded-3xl sm:border sm:shadow-card sm:pb-8">
-        {/* App-like Header */}
-        <div className="mb-6 flex items-center justify-between border-b bg-muted/20 p-4 sm:px-8 sm:py-5">
-          <div className="flex items-center gap-4">
-            <button onClick={() => step === 2 ? setStep(1) : router.push("/account/services")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-background text-foreground shadow-sm ring-1 ring-border transition hover:bg-muted">
-              <ArrowLeft className="h-5 w-5" />
-            </button>
-            <div className="flex flex-col">
-              <h1 className="text-lg font-bold leading-none tracking-tight sm:text-xl">{title}</h1>
-              <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <span className={step === 1 ? 'text-primary font-bold' : ''}>Step {step}</span>
-                <span>&middot;</span>
-                <span>{step === 1 ? "Fill details" : "Review"}</span>
-              </div>
-            </div>
-          </div>
+    // Phones: a full-bleed screen under the app bar. md+: a card, with a help panel beside it on xl.
+    <div className="xl:flex xl:items-start xl:gap-6">
+    <div className="-mx-4 -mb-[calc(1rem+env(safe-area-inset-bottom))] -mt-4 max-w-2xl md:mx-0 md:mb-0 md:mt-0 md:w-full md:space-y-4">
+      <div className="flex min-h-[calc(100dvh-3.5rem-env(safe-area-inset-top))] flex-col bg-card md:block md:min-h-0 md:rounded-3xl md:border md:pb-8 md:shadow-card">
+        <FlowHeader
+          title={title}
+          step={step === 2 ? 2 : 1}
+          balance={balance}
+          onBack={step === 2 ? returnToStart : () => router.push("/account/services")}
+        />
 
-          <div className="flex flex-col items-end justify-center rounded-xl bg-primary/5 px-3 py-1.5 text-right ring-1 ring-primary/10">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-primary/70">Balance</span>
-            <span className="text-sm font-black tracking-tight text-primary sm:text-base">{formatNaira(balance)}</span>
-          </div>
-        </div>
-
-        <div className="px-4 sm:px-8">
+        <div className="flex flex-1 flex-col px-4 md:block md:px-8">
           {step === 1 && (
-            <form onSubmit={handleSubmit(onReview)} noValidate className="space-y-8 animate-in fade-in duration-300 max-w-2xl mx-auto">
+            <form onSubmit={handleSubmit(onReview)} noValidate className="mx-auto flex w-full max-w-2xl flex-1 flex-col space-y-8 animate-in fade-in duration-300 md:block">
               <DynamicFormFields
                 fields={config.fields}
                 control={control}
@@ -910,9 +914,12 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
                   />
                 )}
               />
-              <Button type="submit" className="w-full h-12 text-base font-semibold" size="lg">
-                Continue to Review
-              </Button>
+              {/* Phones: pinned to the bottom of the screen, like a native action bar. */}
+              <div className="sticky bottom-0 z-10 -mx-4 mt-auto border-t bg-card/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md md:static md:mx-0 md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+                <Button type="submit" className="w-full h-12 text-base font-semibold" size="lg">
+                  Continue to Review
+                </Button>
+              </div>
             </form>
           )}
 
@@ -933,7 +940,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
               gateways={gateways}
               selectedGatewayId={selectedGatewayId}
               onSelectGateway={setSelectedGatewayId}
-              onEdit={() => setStep(1)}
+              onEdit={returnToStart}
               onPay={() => handlePay()}
               submitting={submitting}
               paymentStatusLabel={paymentStatusLabel}
@@ -969,6 +976,8 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
         description="Enter your 4-digit PIN to pay from your wallet."
         onConfirm={(pin) => handlePay(pin)}
       />
+    </div>
+    <FlowAside balance={balance} step={step === 2 ? 2 : 1} />
     </div>
   );
 }

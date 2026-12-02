@@ -375,14 +375,15 @@ export default function TransferPage() {
   );
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
+    <div className="max-w-xl space-y-5">
       <div>
-        <Link prefetch={false} href="/account/wallet" className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        {/* Phones use the app bar's back button and title. */}
+        <Link prefetch={false} href="/account/wallet" className="mb-3 hidden items-center gap-1 text-sm text-muted-foreground hover:text-foreground md:inline-flex">
           <ArrowLeft className="h-4 w-4" /> Wallet
         </Link>
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold">Transfer</h1>
+            <h1 className="hidden text-2xl font-bold md:block">Transfer</h1>
             <p className="text-sm text-muted-foreground">Send money from your wallet to your bank account.</p>
           </div>
           <div className="shrink-0 text-right">

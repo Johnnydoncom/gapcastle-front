@@ -195,4 +195,30 @@
   .bottom-above-tabbar { bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   .pt-safe { padding-top: env(safe-area-inset-top); }
   .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+
+  /*
+   * Turns a centred Radix dialog into a bottom sheet on phones: pinned to the
+   * bottom edge, full width, rounded top, sliding up. Desktop is untouched.
+   * `translate` (Tailwind's centring) is cleared; the slide uses `transform`.
+   */
+  @media (max-width: 639.98px) {
+    .sheet-on-mobile {
+      top: auto !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      translate: none !important;
+      width: 100% !important;
+      max-width: none !important;
+      max-height: 92dvh !important;
+      border-radius: 1.5rem 1.5rem 0 0 !important;
+      border-bottom-width: 0 !important;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .sheet-on-mobile[data-state="open"] { animation: gc-sheet-up 320ms cubic-bezier(0.32, 0.72, 0, 1) !important; }
+    .sheet-on-mobile[data-state="closed"] { animation: gc-sheet-down 200ms ease-in forwards !important; }
+  }
 }
+
+@keyframes gc-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes gc-sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }

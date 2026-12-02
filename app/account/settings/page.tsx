@@ -85,8 +85,9 @@ export default function Settings() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div>
+    <div className="max-w-2xl space-y-6">
+      {/* On phones the app bar already says "Settings". */}
+      <div className="hidden md:block">
         <h1 className="text-2xl font-bold">Settings</h1>
         <p className="text-sm text-muted-foreground">Manage your account.</p>
       </div>
@@ -104,7 +105,7 @@ export default function Settings() {
           </p>
         </div>
         <div className="space-y-2"><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
-        <Button onClick={requestSave} disabled={loading}>
+        <Button onClick={requestSave} disabled={loading} className="h-12 w-full sm:h-10 sm:w-auto">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {loading ? "Saving…" : "Save changes"}
         </Button>
@@ -152,7 +153,7 @@ export default function Settings() {
               <Button variant="ghost" onClick={() => setPinDialog("reset")}>Forgot PIN?</Button>
             </>
           ) : (
-            <Button onClick={() => setPinDialog("manage")} disabled={!pinStatus}>Create PIN</Button>
+            <Button onClick={() => setPinDialog("manage")} disabled={!pinStatus} className="h-12 w-full sm:h-10 sm:w-auto">Create PIN</Button>
           )}
         </div>
       </div>

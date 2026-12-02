@@ -419,9 +419,10 @@ export default function Rewards() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Rewards</h1>
+        {/* On phones the app bar already says "Rewards". */}
+        <h1 className="hidden text-2xl font-bold md:block">Rewards</h1>
         <p className="text-sm text-muted-foreground">Cashback on eligible payments, plus bonuses for inviting friends.</p>
       </div>
 
