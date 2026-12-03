@@ -17,6 +17,7 @@ import { useRewardsSummary, useServices } from "@/hooks/useGapcastle";
 import { formatNaira } from "@/lib/format";
 import { Drawer, DrawerContent, DrawerTitle, DrawerDescription } from "@/components/ui/drawer";
 import { InstallPrompt } from "@/components/pwa/InstallPrompt";
+import { EmailVerificationBanner } from "@/components/EmailVerificationBanner";
 
 const mainNav = [
   { to: "/account", label: "Dashboard", icon: LayoutDashboard },
@@ -60,6 +61,7 @@ const pageTitles: Record<string, string> = {
   "/account/kyc": "Identity Check",
   "/account/credit-check": "Credit Check",
   "/account/verify": "Verification",
+  "/account/verify-email": "Verify Email",
 };
 
 /**
@@ -347,6 +349,7 @@ export function AccountShell({ children, user }: AccountShellProps) {
         <main className={cn("flex-1 p-4 md:p-8 md:pb-8", showTabBar ? "pb-tabbar" : "pb-[calc(1rem+env(safe-area-inset-bottom))]")}>
           {/* One column for every page: pages align to its left edge rather than centring themselves. */}
           <div className="mx-auto max-w-6xl">
+            <EmailVerificationBanner />
             {children}
           </div>
         </main>

@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession, signOut } from "next-auth/react";
 import { assertPinAccepted } from "@/lib/transaction-pin";
+import { assertEmailVerified } from "@/lib/email-verification";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://gapcastle.test/api/v1";
 
@@ -27,6 +28,7 @@ export const fetchApi = async (endpoint: string, token: string | null, options: 
     // Prefer the API's own (user-safe) message: the first validation error,
     // then the envelope's message, so callers can show it as-is.
     const body = await res.json().catch(() => null);
+    assertEmailVerified(body);
     const firstFieldError = body?.errors ? (Object.values(body.errors).flat()[0] as string | undefined) : undefined;
     throw new Error(firstFieldError || body?.message || `API Error: ${res.status}`);
   }
@@ -89,7 +91,8 @@ export const useWallet = (initialData?: any) => {
 export interface VirtualAccount {
   /** Off when Flutterwave is not active for wallet funding. */
   enabled: boolean;
-  status: "ready" | "pending" | "unavailable";
+  /** `email_unverified`: issued once a new customer verifies their email. */
+  status: "ready" | "pending" | "unavailable" | "email_unverified";
   account_number?: string | null;
   bank_name?: string | null;
   account_name?: string | null;
@@ -564,6 +567,7 @@ export const useWithdrawCashback = () => {
         throw new Error("Session expired. Please log in again.");
       }
       // A PIN refusal is rethrown for the PIN dialog to show.
+      assertEmailVerified(data);
       assertPinAccepted(data);
       if (!res.ok) {
         const firstFieldError = data?.errors ? (Object.values(data.errors).flat()[0] as string | undefined) : undefined;

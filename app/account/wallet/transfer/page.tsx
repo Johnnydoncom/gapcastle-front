@@ -16,7 +16,9 @@ import { TransactionPinDialog } from "@/components/TransactionPinDialog";
 import { useKycStatus, useProfile, useWallet } from "@/hooks/useGapcastle";
 import { formatNaira } from "@/lib/format";
 import { TransactionPinError, assertPinAccepted } from "@/lib/transaction-pin";
+import { assertEmailVerified } from "@/lib/email-verification";
 import { cn } from "@/lib/utils";
+import { useEmailVerificationGate } from "@/hooks/useEmailVerificationGate";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://gapcastle.test/api/v1";
 const OWN_ACCOUNT_ONLY = "You can only transfer to an account in your own name.";
@@ -52,6 +54,7 @@ export default function TransferPage() {
   const [amount, setAmount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
+  const ensureEmailVerified = useEmailVerificationGate();
   /** Identifies this visit's transfer, so a retry after a dropped connection cannot send it twice. */
   const idempotencyKey = useRef(crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`);
 
@@ -187,7 +190,7 @@ export default function TransferPage() {
     if (accountMismatch) return toast.error(accountMismatch);
 
     if (!pin) {
-      setPinOpen(true);
+      if (ensureEmailVerified("withdraw")) setPinOpen(true);
       return;
     }
 
@@ -208,6 +211,7 @@ export default function TransferPage() {
         if (typeof window !== "undefined") signOut({ callbackUrl: "/login" });
         throw new Error("Session expired. Please log in again.");
       }
+      assertEmailVerified(data);
       assertPinAccepted(data);
       if (!res.ok) throw new Error(data.message || "Failed to start your transfer");
 

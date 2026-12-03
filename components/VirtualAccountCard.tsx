@@ -1,9 +1,11 @@
 "use client";
 import { useState } from "react";
-import { Check, Copy, Landmark, Loader2 } from "lucide-react";
+import { Check, Copy, Landmark, Loader2, MailWarning } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useVirtualAccount } from "@/hooks/useGapcastle";
 import { cn } from "@/lib/utils";
+import { VERIFY_EMAIL_PATH } from "@/lib/email-verification";
 
 /**
  * The customer's own bank account for funding their wallet. Money sent here
@@ -31,6 +33,8 @@ export function VirtualAccountCard({ tone = "light" }: { tone?: "light" | "dark"
   if (isError || (!isLoading && !account?.enabled)) return null;
 
   const ready = account?.status === "ready" && !!account.account_number;
+  // New customers get their account number once their email is verified.
+  const awaitingEmail = account?.status === "email_unverified";
   const muted = dark ? "text-white/65" : "text-muted-foreground";
 
   return (
@@ -46,7 +50,7 @@ export function VirtualAccountCard({ tone = "light" }: { tone?: "light" | "dark"
           dark ? "bg-white/15 text-white" : "bg-primary/10 text-primary",
         )}
       >
-        {ready ? <Landmark className="h-5 w-5" /> : <Loader2 className="h-5 w-5 animate-spin" />}
+        {ready ? <Landmark className="h-5 w-5" /> : awaitingEmail ? <MailWarning className="h-5 w-5" /> : <Loader2 className="h-5 w-5 animate-spin" />}
       </span>
 
       {ready ? (
@@ -70,6 +74,13 @@ export function VirtualAccountCard({ tone = "light" }: { tone?: "light" | "dark"
             {copied ? "Copied" : "Copy"}
           </button>
         </>
+      ) : awaitingEmail ? (
+        <p className={cn("text-sm", muted)}>
+          <Link href={`${VERIFY_EMAIL_PATH}?next=/account/wallet`} className={cn("font-semibold underline underline-offset-2", dark ? "text-white" : "text-primary")}>
+            Verify your email
+          </Link>{" "}
+          to get your account number for funding your wallet.
+        </p>
       ) : (
         <p className={cn("text-sm", muted)}>
           {isLoading ? "Loading your account number..." : "Setting up your account number..."}

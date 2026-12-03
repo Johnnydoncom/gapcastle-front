@@ -14,7 +14,9 @@ import { toast } from "sonner";
 import { useSearchParams } from "next/navigation";
 import { openGatewayModal } from "@/lib/gateway-sdk";
 import { VirtualAccountCard } from "@/components/VirtualAccountCard";
+import { assertEmailVerified } from "@/lib/email-verification";
 import { cn } from "@/lib/utils";
+import { useEmailVerificationGate } from "@/hooks/useEmailVerificationGate";
 
 /** One quick action on the wallet card: a labelled circle on phones, a pill from sm up. */
 const walletAction = "group flex flex-col items-center gap-1.5 rounded-2xl py-1 text-xs font-medium text-white/90 transition-transform active:scale-95 sm:flex-row sm:gap-2 sm:bg-white/10 sm:px-3.5 sm:py-2 sm:text-sm sm:transition-colors sm:hover:bg-white/15";
@@ -74,6 +76,7 @@ export default function WalletPage() {
 
   // Blocks a second top-up starting before the first has re-rendered the button.
   const fundingRef = useRef(false);
+  const ensureEmailVerified = useEmailVerificationGate();
 
   /*
    * A bank transfer has no redirect or modal to report back, so while the
@@ -161,6 +164,7 @@ export default function WalletPage() {
 
   const fundWallet = async () => {
     if (amount < 100) return toast.error("Minimum funding is ₦100");
+    if (!ensureEmailVerified("spend")) return;
     if (fundingRef.current) return;
     fundingRef.current = true;
     setLoading(true);
@@ -187,6 +191,7 @@ export default function WalletPage() {
         if (typeof window !== "undefined") signOut({ callbackUrl: "/login" });
         throw new Error("Session expired. Please log in again.");
       }
+      assertEmailVerified(data);
       if (!res.ok) throw new Error(data.message || "Failed to initiate funding");
       
       const txnData = data.data;

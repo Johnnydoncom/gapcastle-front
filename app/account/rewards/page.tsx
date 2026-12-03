@@ -20,6 +20,7 @@ import {
   Gift, Copy, Check, Loader2, Share2, Users, UserPlus, Wallet, ArrowRightLeft,
   Coins, ChevronLeft, ChevronRight, History, BadgeCheck, Clock, Link2, PauseCircle,
 } from "lucide-react";
+import { useEmailVerificationGate } from "@/hooks/useEmailVerificationGate";
 
 const historyFilters: { value: "all" | RewardType; label: string }[] = [
   { value: "all", label: "All" },
@@ -107,6 +108,7 @@ function WithdrawDialog({ open, onOpenChange, balance }: { open: boolean; onOpen
   // Remounted on each open (see `key` below), so it starts at the full balance.
   const [amount, setAmount] = useState(balance >= 1 ? balance.toFixed(2) : "");
   const [pinOpen, setPinOpen] = useState(false);
+  const ensureEmailVerified = useEmailVerificationGate();
 
   const value = Number(amount);
   const error =
@@ -119,7 +121,7 @@ function WithdrawDialog({ open, onOpenChange, balance }: { open: boolean; onOpen
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (amount === "" || error) return;
-    setPinOpen(true);
+    if (ensureEmailVerified("spend")) setPinOpen(true);
   };
 
   /** A PIN refusal is rethrown for the dialog to show. */

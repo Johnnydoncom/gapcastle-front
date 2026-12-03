@@ -28,7 +28,9 @@ import { FlowHeader } from "@/components/FlowHeader";
 import { FlowAside } from "@/components/FlowAside";
 import { useStepHistory } from "@/hooks/useStepHistory";
 import { TransactionPinError, assertPinAccepted } from "@/lib/transaction-pin";
+import { assertEmailVerified } from "@/lib/email-verification";
 import { getDeliveryDisplayInfo, getDeliveryColorClasses, formatTokenDisplay } from "@/lib/delivery-display";
+import { useEmailVerificationGate } from "@/hooks/useEmailVerificationGate";
 
 const deliveryIcons = { Zap, GraduationCap, Tv, Smartphone, ShieldCheck, Globe, Droplets, Flame, KeyRound } as const;
 
@@ -209,6 +211,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
   // Blocks a second payment starting before the first has re-rendered the button.
   const payingRef = useRef(false);
   const [pinOpen, setPinOpen] = useState(false);
+  const ensureEmailVerified = useEmailVerificationGate();
 
   // Clean up polling on unmount
   useEffect(() => () => { if (pollRef.current) clearInterval(pollRef.current); }, []);
@@ -383,6 +386,8 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
    * the PIN. A PIN refusal is rethrown for the dialog to show.
    */
   const handlePay = async (pin?: string) => {
+    // Before the PIN or a gateway checkout: the API refuses unverified new sign-ups.
+    if (!pin && !ensureEmailVerified("spend")) return;
     const selectedGateway = gateways.find((g: any) => g.id === selectedGatewayId);
     if (selectedGateway?.slug === 'wallet' && Number(priceQuote?.total ?? formValues.amount) > balance) {
       return toast.error("Insufficient wallet balance. Fund your wallet or select another payment method.");
@@ -446,6 +451,7 @@ export function ServiceFlow({ category, title: overrideTitle, initialProviders, 
         if (typeof window !== "undefined") signOut({ callbackUrl: "/login" });
         throw new Error("Session expired.");
       }
+      assertEmailVerified(result);
       assertPinAccepted(result);
       if (!res.ok) throw new Error(result.message || "Payment failed");
 

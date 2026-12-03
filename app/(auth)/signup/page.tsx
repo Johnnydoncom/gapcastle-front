@@ -57,8 +57,9 @@ function SignupForm() {
         throw new Error("Login failed after registration");
       }
 
-      toast.success("Account created! Welcome to GapCastle 🎉");
-      router.push("/account");
+      // Registration emailed a code; money moves once the email is verified.
+      toast.success("Account created! Check your email for a verification code.");
+      router.push("/account/verify-email?sent=1");
     } catch (error: any) {
       toast.error(error.message);
     } finally {
