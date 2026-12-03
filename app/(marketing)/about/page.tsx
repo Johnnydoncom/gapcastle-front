@@ -36,6 +36,7 @@ const team = [
   { name: "Chiamaka Eze", role: "Head of Operations", initials: "CE" },
 ];
 
+
 export default function About() {
   return (
     <>
