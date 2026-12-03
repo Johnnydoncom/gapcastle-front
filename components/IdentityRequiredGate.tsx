@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, Lock, ScanFace, ShieldCheck } from "lucide-react";
+import { Clock, Lock, Phone, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { IdentityStatus } from "@/hooks/useGapcastle";
 
@@ -29,15 +29,15 @@ export function IdentityRequiredGate({ serviceName, identity }: { serviceName: s
         <ul className="mx-auto mt-6 max-w-sm space-y-3 text-left text-sm">
           <li className="flex items-start gap-3">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <span>Verify with your <strong>NIN or BVN</strong>, or your business&apos;s <strong>CAC</strong> registration</span>
+            <span>Verify with your <strong>BVN</strong>. A registered business also confirms its <strong>CAC</strong> registration</span>
           </li>
           <li className="flex items-start gap-3">
-            <ScanFace className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <span>Take a quick face check with your phone or laptop camera</span>
+            <Phone className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <span>Your name, date of birth and phone number must match your BVN</span>
           </li>
           <li className="flex items-start gap-3">
             <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-            <span>It takes about 3 minutes, is free, and you only do it once</span>
+            <span>It takes about a minute, is free, and you only do it once</span>
           </li>
         </ul>
 

@@ -15,7 +15,7 @@ function SignupForm() {
   const router = useRouter();
   // Invite links look like /signup?ref=CODE.
   const invitedCode = (useSearchParams().get("ref") ?? "").trim().toUpperCase();
-  const [form, setForm] = useState({ fullName: "", email: "", phone: "", password: "", referralCode: invitedCode });
+  const [form, setForm] = useState({ lastName: "", firstName: "", middleName: "", email: "", phone: "", password: "", referralCode: invitedCode });
   const [loading, setLoading] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -31,7 +31,9 @@ function SignupForm() {
           email: form.email,
           password: form.password,
           password_confirmation: form.password,
-          name: form.fullName,
+          first_name: form.firstName.trim(),
+          middle_name: form.middleName.trim() || undefined,
+          last_name: form.lastName.trim(),
           phone: form.phone,
           referral_code: form.referralCode || undefined,
         }),
@@ -40,7 +42,8 @@ function SignupForm() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.message || "Registration failed");
+        const firstFieldError = data?.errors ? (Object.values(data.errors).flat()[0] as string | undefined) : undefined;
+        throw new Error(firstFieldError || data.message || "Registration failed");
       }
 
       // Auto-login after successful registration
@@ -73,13 +76,25 @@ function SignupForm() {
         </p>
       )}
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
-        <div className="space-y-2"><Label>Full name</Label>
-          <Input required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} placeholder="Adaeze Okafor" />
+        <div className="space-y-2">
+          <Label htmlFor="last-name">Last name (surname)</Label>
+          <Input id="last-name" required autoComplete="family-name" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Okafor" />
         </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="first-name">First name</Label>
+            <Input id="first-name" required autoComplete="given-name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Adaeze" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="middle-name">Middle name <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Input id="middle-name" autoComplete="additional-name" value={form.middleName} onChange={(e) => setForm({ ...form, middleName: e.target.value })} placeholder="Ngozi" />
+          </div>
+        </div>
+        <p className="-mt-2 text-xs text-muted-foreground">Enter your names exactly as they appear on your BVN. You can&apos;t change your surname after signing up.</p>
         <div className="space-y-2"><Label>Email</Label>
           <Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
         </div>
-        <div className="space-y-2"><Label>Phone</Label>
+        <div className="space-y-2"><Label>Phone <span className="font-normal text-muted-foreground">(the number linked to your BVN)</span></Label>
           <Input type="tel" required pattern="[0-9]{11}" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="08012345678" />
         </div>
         <div className="space-y-2"><Label>Password</Label>

@@ -24,9 +24,18 @@ export default function Settings() {
   // Withdrawals only reach accounts in this name, so the API allows a single
   // correction before the first withdrawal. Anything further goes to support.
   const nameLocked = bvnVerified || !!profile?.name_locked;
+  // Customers from before names were split confirm a guess once; the words
+  // stay the same, so that is not a change of name.
+  const namesConfirmed = profile?.name_parts_confirmed ?? true;
+  const lastNameLocked = bvnVerified || (!!profile?.last_name_locked && namesConfirmed);
+  const firstNamesLocked = bvnVerified || (nameLocked && namesConfirmed);
+  const phoneLocked = bvnVerified || !!profile?.phone_locked;
   const holdHours = profile?.name_change_hold_hours ?? 72;
   const qc = useQueryClient();
-  const [fullName, setFullName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [middleName, setMiddleName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const fullName = [firstName, middleName, lastName].map((part) => part.trim()).filter(Boolean).join(" ");
   const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
   const [confirmNameOpen, setConfirmNameOpen] = useState(false);
@@ -40,7 +49,12 @@ export default function Settings() {
   });
 
   useEffect(() => {
-    if (profile) { setFullName(profile.name ?? ""); setPhone(profile.phone ?? ""); }
+    if (profile) {
+      setFirstName(profile.name_parts?.first_name ?? "");
+      setMiddleName(profile.name_parts?.middle_name ?? "");
+      setLastName(profile.name_parts?.last_name ?? "");
+      setPhone(profile.phone ?? "");
+    }
   }, [profile]);
 
   const save = async () => {
@@ -56,7 +70,12 @@ export default function Settings() {
           "Content-Type": "application/json",
           "Accept": "application/json"
         },
-        body: JSON.stringify({ name: fullName, phone })
+        body: JSON.stringify({
+          first_name: firstName.trim(),
+          middle_name: middleName.trim() || null,
+          last_name: lastName.trim(),
+          phone,
+        })
       });
       
       const data = await res.json();
@@ -64,7 +83,10 @@ export default function Settings() {
         if (typeof window !== "undefined") signOut({ callbackUrl: "/login" });
         throw new Error("Session expired. Please log in again.");
       }
-      if (!res.ok) throw new Error(data.message || "Failed to update profile");
+      if (!res.ok) {
+        const firstFieldError = data?.errors ? (Object.values(data.errors).flat()[0] as string | undefined) : undefined;
+        throw new Error(firstFieldError || data.message || "Failed to update profile");
+      }
       
       toast.success("Profile updated");
       qc.invalidateQueries({ queryKey: ["profile"] });
@@ -76,8 +98,14 @@ export default function Settings() {
   };
 
   /** A new name spends the one correction, so it is confirmed first. */
+  const sameWords = (a: string, b: string) =>
+    a.toUpperCase().split(/[s-]+/).filter(Boolean).sort().join(" ") === b.toUpperCase().split(/[s-]+/).filter(Boolean).sort().join(" ");
   const requestSave = () => {
-    if (profile && fullName.trim() !== profile.name) {
+    if (!firstName.trim() || !lastName.trim()) {
+      toast.error("Enter your first name and surname.");
+      return;
+    }
+    if (profile && !sameWords(fullName, profile.name ?? "")) {
       setConfirmNameOpen(true);
       return;
     }
@@ -93,18 +121,41 @@ export default function Settings() {
       </div>
       <div className="rounded-2xl border bg-card p-6 shadow-card space-y-4">
         <div className="space-y-2"><Label>Email</Label><Input value={user?.email ?? ""} disabled /></div>
+        {!namesConfirmed && (
+          <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            Please confirm how your name is split below, exactly as it appears on your BVN, then save. Once saved, your surname can&apos;t be changed.
+          </p>
+        )}
         <div className="space-y-2">
-          <Label>Full name</Label>
-          <Input value={fullName} onChange={(e) => setFullName(e.target.value)} disabled={nameLocked} />
-          <p className="text-xs text-muted-foreground">
-            {bvnVerified
-              ? "Verified with your ID. Contact support if it needs correcting."
+          <Label htmlFor="last-name">Last name (surname)</Label>
+          <Input id="last-name" autoComplete="family-name" value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={lastNameLocked} />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="first-name">First name</Label>
+            <Input id="first-name" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={firstNamesLocked} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="middle-name">Middle name <span className="font-normal text-muted-foreground">(optional)</span></Label>
+            <Input id="middle-name" autoComplete="additional-name" value={middleName} onChange={(e) => setMiddleName(e.target.value)} disabled={firstNamesLocked} />
+          </div>
+        </div>
+        <p className="-mt-2 text-xs text-muted-foreground">
+          {bvnVerified
+            ? "Verified with your BVN. Contact support if it needs correcting."
+            : !namesConfirmed
+              ? "Use your names exactly as they appear on your BVN."
               : nameLocked
                 ? "Your name can no longer be changed here. Contact support if it needs correcting."
-                : `Use your name exactly as it appears on your bank account. You can correct it once, and withdrawals pause for ${holdHours} hours afterwards.`}
+                : `Your surname can’t be changed. You can correct your first or middle name once, and withdrawals pause for ${holdHours} hours afterwards.`}
+        </p>
+        <div className="space-y-2">
+          <Label htmlFor="phone">Phone</Label>
+          <Input id="phone" type="tel" inputMode="numeric" value={phone} onChange={(e) => setPhone(e.target.value)} disabled={phoneLocked} placeholder="08012345678" />
+          <p className="text-xs text-muted-foreground">
+            {phoneLocked ? "Verified with your BVN. Contact support to change it." : "Use the number linked to your BVN."}
           </p>
         </div>
-        <div className="space-y-2"><Label>Phone</Label><Input value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
         <Button onClick={requestSave} disabled={loading} className="h-12 w-full sm:h-10 sm:w-auto">
           {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {loading ? "Saving…" : "Save changes"}

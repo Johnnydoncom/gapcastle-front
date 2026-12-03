@@ -95,10 +95,14 @@ export function IdentityVerificationCard() {
 
   const showForm = kyc && (kyc.status === "unverified" || kyc.status === "failed" || restarting);
 
-  // Platform KYC (NIN/BVN/CAC + face check) on: it is the one way to verify,
-  // and it also counts for withdrawals.
-  if (kyc?.identity?.enabled || (kyc?.verified && kyc.identity?.method === "identity")) {
-    return <PlatformIdentitySummary identity={kyc.identity!} verified={!!kyc.verified} bvnLast4={kyc.bvn_last4} bvnName={kyc.verified_name} />;
+  // Platform KYC (Zeeh BVN) is the one way to verify, and it also counts for
+  // withdrawals. The Flutterwave BVN consent form below is retired: the API
+  // always sends `identity`, so it is only reached by an older API.
+  if (kyc?.identity) {
+    if (kyc.identity.enabled || kyc.verified) {
+      return <PlatformIdentitySummary identity={kyc.identity} verified={!!kyc.verified} bvnLast4={kyc.bvn_last4} bvnName={kyc.verified_name} />;
+    }
+    return null;
   }
 
   // Switched off by an admin: nothing to do here unless already verified.
@@ -194,7 +198,6 @@ const IDENTITY_STATE: Record<string, { label: string; tone: string; cta: string 
   unverified: { label: "Not verified", tone: "bg-muted text-muted-foreground", cta: "Verify my identity" },
   pending: { label: "Face check pending", tone: "bg-amber-100 text-amber-800", cta: "Finish verification" },
   failed: { label: "Not verified", tone: "bg-destructive/10 text-destructive", cta: "Try again" },
-  expired: { label: "Link expired", tone: "bg-amber-100 text-amber-800", cta: "Start again" },
   revoked: { label: "Verification withdrawn", tone: "bg-destructive/10 text-destructive", cta: "Verify again" },
 };
 
@@ -218,7 +221,7 @@ function PlatformIdentitySummary({ identity, verified, bvnLast4, bvnName }: {
           <div>
             <h2 className="font-semibold">Identity verification</h2>
             <p className="text-sm text-muted-foreground">
-              Optional. Verify with your NIN, BVN or CAC registration and a quick face check to unlock Credit Reports, KYC Verification and withdrawals.
+              Optional. Verify your BVN (plus CAC for a registered business) to unlock Credit Reports, KYC Verification and withdrawals.
             </p>
           </div>
         </div>
@@ -243,8 +246,8 @@ function PlatformIdentitySummary({ identity, verified, bvnLast4, bvnName }: {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
             {identity.status === "pending"
-              ? "Your ID checked out. Just the face check is left."
-              : identity.failure_reason ?? "It takes about 3 minutes and you only do it once."}
+              ? "Checking your BVN…"
+              : identity.failure_reason ?? "It takes about a minute and you only do it once."}
           </p>
           <Button asChild>
             <Link prefetch={false} href="/account/verify">{state.cta}</Link>

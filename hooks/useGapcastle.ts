@@ -124,7 +124,7 @@ export interface KycStatus {
   failure_reason: string | null;
   /** Verified by either route: BVN consent above, or platform KYC below. */
   verified?: boolean;
-  /** Platform KYC (Zeeh): NIN/BVN or CAC + liveness. */
+  /** Platform KYC (Zeeh): BVN, plus CAC for a registered business. */
   identity?: IdentityStatus;
 }
 
@@ -135,15 +135,14 @@ export interface IdentityStatus {
   /** How the user became verified. */
   method: "identity" | "bvn" | null;
   account_type: "individual" | "business" | null;
-  id_type: "nin" | "bvn" | null;
+  id_type: "bvn" | null;
   id_last4: string | null;
   verified_name: string | null;
   business_name: string | null;
   verified_at: string | null;
   failure_reason: string | null;
-  /** Zeeh's hosted liveness page, while the attempt waits for it. */
-  liveness_url: string | null;
-  liveness_expires_at: string | null;
+  /** What the profile still needs before the BVN can be checked. */
+  missing?: ("name" | "phone")[];
   attempts_remaining: number;
   max_attempts: number;
 }
@@ -151,7 +150,7 @@ export interface IdentityStatus {
 /**
  * KYC state: BVN consent (withdrawals) and platform KYC (`identity`, for
  * services marked kyc_required). `pollWhilePending` re-checks every few
- * seconds while a liveness result is awaited.
+ * seconds while a check is still running.
  */
 export const useKycStatus = (options: { pollWhilePending?: boolean } = {}) => {
   const { data: session } = useSession();
