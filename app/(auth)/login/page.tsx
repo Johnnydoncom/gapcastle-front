@@ -56,7 +56,7 @@ export default function Login() {
           <p className="mt-1 text-sm text-muted-foreground">Sign in to your GapCastle account</p>
           {/* useSearchParams needs a Suspense boundary on a prerendered page. */}
           <Suspense fallback={null}><SignedOutNotice /></Suspense>
-          <form onSubmit={onSubmit} className="mt-6 space-y-4">
+          <form onSubmit={onSubmit} className="mt-6 space-y-2">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />

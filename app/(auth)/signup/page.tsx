@@ -68,19 +68,19 @@ function SignupForm() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Create your account</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Start paying bills and earning cashback</p>
+      <h1 className="text-2xl font-bold text-center">Create your account</h1>
+      <p className="mt-1 text-sm text-muted-foreground text-center">Start paying bills and earning cashback</p>
       {invitedCode && (
         <p className="mt-4 flex items-center gap-2 rounded-xl bg-success/10 px-3 py-2 text-sm text-success">
           <Gift className="h-4 w-4 shrink-0" />You were invited by a friend. Their code is applied below.
         </p>
       )}
-      <form onSubmit={onSubmit} className="mt-6 space-y-4">
+      <form onSubmit={onSubmit} className="mt-6 space-y-2">
         <div className="space-y-2">
           <Label htmlFor="last-name">Last name (surname)</Label>
           <Input id="last-name" required autoComplete="family-name" value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Okafor" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-2 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="first-name">First name</Label>
             <Input id="first-name" required autoComplete="given-name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Adaeze" />
@@ -90,7 +90,6 @@ function SignupForm() {
             <Input id="middle-name" autoComplete="additional-name" value={form.middleName} onChange={(e) => setForm({ ...form, middleName: e.target.value })} placeholder="Ngozi" />
           </div>
         </div>
-        <p className="-mt-2 text-xs text-muted-foreground">Enter your names exactly as they appear on your BVN. You can&apos;t change your surname after signing up.</p>
         <div className="space-y-2"><Label>Email</Label>
           <Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
         </div>
