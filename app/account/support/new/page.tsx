@@ -96,7 +96,7 @@ export default function NewTicketPage() {
       <div className="flex items-center gap-4">
         {/* Phones use the app bar's back button and title. */}
         <Button asChild variant="ghost" size="icon" className="hidden rounded-full md:inline-flex">
-          <Link href="/account/support" aria-label="Back to support tickets">
+          <Link prefetch={false} href="/account/support" aria-label="Back to support tickets">
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </Button>
@@ -215,7 +215,7 @@ export default function NewTicketPage() {
           <div className="flex justify-end gap-2 border-t pt-6">
             {/* Phones cancel with the app bar's back button. */}
             <Button asChild type="button" variant="ghost" className="hidden sm:inline-flex">
-              <Link href="/account/support">Cancel</Link>
+              <Link prefetch={false} href="/account/support">Cancel</Link>
             </Button>
             <Button type="submit" disabled={isBusy || !category || !trimmedSubject || bodyTooShort} className="h-12 w-full sm:h-10 sm:w-auto">
               {isBusy ? "Submitting..." : "Submit Ticket"}

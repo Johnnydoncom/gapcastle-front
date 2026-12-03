@@ -293,7 +293,7 @@ export default function Features() {
               and an app that lives on your home screen.
             </p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-              <Link href="/signup" className="pressable group inline-flex h-12 items-center justify-center gap-2 rounded-2xl gradient-primary px-6 text-sm font-semibold text-primary-foreground shadow-elegant">
+              <Link prefetch={false} href="/signup" className="pressable group inline-flex h-12 items-center justify-center gap-2 rounded-2xl gradient-primary px-6 text-sm font-semibold text-primary-foreground shadow-elegant">
                 Create free account <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
               </Link>
               <a href="#app" className="pressable inline-flex h-12 items-center justify-center gap-2 rounded-2xl border bg-card px-6 text-sm font-semibold hover:bg-secondary">
@@ -423,7 +423,7 @@ export default function Features() {
       <section className="container py-14 text-center md:py-20">
         <h2 className="text-3xl font-bold tracking-tight md:text-4xl">No subscription. Just pay your bills.</h2>
         <p className="mx-auto mt-3 max-w-xl text-muted-foreground">Sign up in about a minute and see every amount and fee before you confirm a payment.</p>
-        <Link href="/signup" className="pressable group mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-2xl gradient-primary px-7 text-sm font-semibold text-primary-foreground shadow-elegant">
+        <Link prefetch={false} href="/signup" className="pressable group mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-2xl gradient-primary px-7 text-sm font-semibold text-primary-foreground shadow-elegant">
           Get started free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
         </Link>
       </section>

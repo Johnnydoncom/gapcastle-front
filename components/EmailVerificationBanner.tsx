@@ -31,7 +31,7 @@ export function EmailVerificationBanner() {
         <MailWarning className="h-5 w-5" />
       </span>
       <p className="min-w-0 flex-1 text-sm leading-snug">{message}</p>
-      <Link
+      <Link prefetch={false}
         href={`${VERIFY_EMAIL_PATH}?next=${encodeURIComponent(pathname ?? "/account")}`}
         className="pressable inline-flex h-9 shrink-0 items-center rounded-full bg-amber-900 px-3.5 text-xs font-semibold text-white hover:bg-amber-800"
       >

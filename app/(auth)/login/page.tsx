@@ -50,7 +50,7 @@ export default function Login() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 p-4">
       <div className="w-full max-w-md">
-        <div className="mb-6 flex justify-center"><Link href="/"><Logo /></Link></div>
+        <div className="mb-6 flex justify-center"><Link prefetch={false} href="/"><Logo /></Link></div>
         <div className="rounded-2xl border bg-card p-8 shadow-card">
           <h1 className="text-2xl font-bold text-center">Welcome back</h1>
           <p className="mt-1 text-sm text-muted-foreground text-center">Sign in to your Gap Castle account</p>
@@ -64,7 +64,7 @@ export default function Login() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Password</Label>
-                <Link href="/forgot-password" className="text-xs text-muted-foreground hover:text-primary hover:underline">
+                <Link prefetch={false} href="/forgot-password" className="text-xs text-muted-foreground hover:text-primary hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -73,7 +73,7 @@ export default function Login() {
             <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            New to GapCastle? <Link href="/signup" className="font-medium text-primary hover:underline">Create an account</Link>
+            New to GapCastle? <Link prefetch={false} href="/signup" className="font-medium text-primary hover:underline">Create an account</Link>
           </p>
         </div>
       </div>

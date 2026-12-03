@@ -43,11 +43,11 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <nav aria-label="Company">
               <h2 className="text-sm font-semibold">Company</h2>
               <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-                <li><Link href="/about" className="hover:text-foreground">About us</Link></li>
-                <li><Link href="/features" className="hover:text-foreground">Features</Link></li>
-                <li><Link href="/loans" className="hover:text-foreground">Loans</Link></li>
-                <li><Link href="/blog" className="hover:text-foreground">Blog</Link></li>
-                <li><Link href="/contact" className="hover:text-foreground">Contact</Link></li>
+                <li><Link prefetch={false} href="/about" className="hover:text-foreground">About us</Link></li>
+                <li><Link prefetch={false} href="/features" className="hover:text-foreground">Features</Link></li>
+                <li><Link prefetch={false} href="/loans" className="hover:text-foreground">Loans</Link></li>
+                <li><Link prefetch={false} href="/blog" className="hover:text-foreground">Blog</Link></li>
+                <li><Link prefetch={false} href="/contact" className="hover:text-foreground">Contact</Link></li>
               </ul>
             </nav>
             <div>

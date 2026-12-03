@@ -29,7 +29,7 @@ export default function SupportPage() {
           <p className="text-sm text-muted-foreground">Need help? We&apos;re here for you.</p>
         </div>
         <Button asChild className="h-12 w-full sm:h-10 sm:w-auto">
-          <Link href="/account/support/new">
+          <Link prefetch={false} href="/account/support/new">
             <Plus className="mr-2 h-4 w-4" /> New Ticket
           </Link>
         </Button>
@@ -84,14 +84,14 @@ export default function SupportPage() {
             </p>
             {!needle && tab === "all" && (
               <Button asChild variant="outline" className="mt-6">
-                <Link href="/account/support/new">Create your first ticket</Link>
+                <Link prefetch={false} href="/account/support/new">Create your first ticket</Link>
               </Button>
             )}
           </div>
         ) : (
           <div className="divide-y">
             {filtered.map((t) => (
-              <Link
+              <Link prefetch={false}
                 key={t.id}
                 href={`/account/support/${t.id}`}
                 className="group flex flex-col gap-3 p-5 transition-colors hover:bg-secondary/30 focus-visible:bg-secondary/30 focus-visible:outline-none sm:flex-row sm:items-center sm:justify-between"

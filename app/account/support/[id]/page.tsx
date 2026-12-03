@@ -77,7 +77,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
         <div className="mt-6 flex gap-2">
           <Button variant="outline" onClick={() => refetch()}>Try again</Button>
           <Button asChild>
-            <Link href="/account/support">All tickets</Link>
+            <Link prefetch={false} href="/account/support">All tickets</Link>
           </Button>
         </div>
       </div>
@@ -158,7 +158,7 @@ export default function TicketDetailPage({ params }: { params: Promise<{ id: str
         <div className="flex items-start gap-4">
           {/* Phones use the app bar's back button. */}
           <Button asChild variant="ghost" size="icon" className="mt-1 hidden shrink-0 rounded-full md:inline-flex">
-            <Link href="/account/support" aria-label="Back to support tickets">
+            <Link prefetch={false} href="/account/support" aria-label="Back to support tickets">
               <ArrowLeft className="h-5 w-5" />
             </Link>
           </Button>

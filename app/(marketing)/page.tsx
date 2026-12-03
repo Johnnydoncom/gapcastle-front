@@ -101,8 +101,8 @@ export default function Landing() {
             </p>
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/signup"><Button size="lg" className="gap-2 group shadow-elegant">Get started free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
-              <Link href="/features"><Button size="lg" variant="outline">Explore features</Button></Link>
+              <Link prefetch={false} href="/signup"><Button size="lg" className="gap-2 group shadow-elegant">Get started free <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
+              <Link prefetch={false} href="/features"><Button size="lg" variant="outline">Explore features</Button></Link>
             </div>
 
             {/* Trust row */}
@@ -319,8 +319,8 @@ export default function Landing() {
               and data bundle needs, manage expenses, and access business advisory.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/about"><Button className="gap-2 group">Learn more <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
-              <Link href="/loans"><Button variant="outline">Explore loans</Button></Link>
+              <Link prefetch={false} href="/about"><Button className="gap-2 group">Learn more <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
+              <Link prefetch={false} href="/loans"><Button variant="outline">Explore loans</Button></Link>
             </div>
           </div>
         </div>
@@ -351,8 +351,8 @@ export default function Landing() {
               <p className="mt-3 max-w-lg opacity-90">Join 10,000+ Nigerians paying bills smarter and faster, with rewards on eligible payments.</p>
             </div>
             <div className="flex flex-wrap gap-3 lg:justify-end">
-              <Link href="/signup"><Button size="lg" variant="secondary" className="gap-2">Create free account <ArrowRight className="h-4 w-4" /></Button></Link>
-              <Link href="/contact"><Button size="lg" variant="outline" className="border-white/40 bg-white/10 text-primary-foreground hover:bg-white/20">Talk to sales</Button></Link>
+              <Link prefetch={false} href="/signup"><Button size="lg" variant="secondary" className="gap-2">Create free account <ArrowRight className="h-4 w-4" /></Button></Link>
+              <Link prefetch={false} href="/contact"><Button size="lg" variant="outline" className="border-white/40 bg-white/10 text-primary-foreground hover:bg-white/20">Talk to sales</Button></Link>
             </div>
           </div>
         </div>
