@@ -52,8 +52,8 @@ export default function Login() {
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center"><Link href="/"><Logo /></Link></div>
         <div className="rounded-2xl border bg-card p-8 shadow-card">
-          <h1 className="text-2xl font-bold">Welcome back</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Sign in to your GapCastle account</p>
+          <h1 className="text-2xl font-bold text-center">Welcome back</h1>
+          <p className="mt-1 text-sm text-muted-foreground text-center">Sign in to your Gap Castle account</p>
           {/* useSearchParams needs a Suspense boundary on a prerendered page. */}
           <Suspense fallback={null}><SignedOutNotice /></Suspense>
           <form onSubmit={onSubmit} className="mt-6 space-y-2">
