@@ -76,7 +76,7 @@ export function VirtualAccountCard({ tone = "light" }: { tone?: "light" | "dark"
         </>
       ) : awaitingEmail ? (
         <p className={cn("text-sm", muted)}>
-          <Link href={`${VERIFY_EMAIL_PATH}?next=/account/wallet`} className={cn("font-semibold underline underline-offset-2", dark ? "text-white" : "text-primary")}>
+          <Link prefetch={false} href={`${VERIFY_EMAIL_PATH}?next=/account/wallet`} className={cn("font-semibold underline underline-offset-2", dark ? "text-white" : "text-primary")}>
             Verify your email
           </Link>{" "}
           to get your account number for funding your wallet.

@@ -6,9 +6,9 @@ import { Home, Sparkles, Zap, Landmark, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Phone tab bar for the public site, so it handles like the app. "Pay" and
- * "Account" go into /account with prefetch off (each prefetch there costs a
- * proxy run); visitors who aren't signed in are sent to /login.
+ * Phone tab bar for the public site, so it handles like the app. Every tab has
+ * prefetch off: each prefetch is a Vercel CDN request (and in /account a proxy
+ * run too). Visitors who aren't signed in are sent to /login.
  */
 const tabs = [
   { href: "/", label: "Home", icon: Home },
@@ -47,7 +47,7 @@ export function MarketingTabBar() {
             <Link
               key={tab.href}
               href={tab.href}
-              prefetch={isAccountLink ? false : undefined}
+              prefetch={false}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "pressable flex flex-col items-center gap-0.5 pb-2 pt-2.5 text-[11px] font-medium",

@@ -26,7 +26,7 @@ function ResetPasswordForm() {
         <p className="text-sm text-muted-foreground">
           This reset link is invalid or has expired.
         </p>
-        <Link
+        <Link prefetch={false}
           href="/forgot-password"
           className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
         >
@@ -142,7 +142,7 @@ function ResetPasswordForm() {
         </Button>
       </form>
 
-      <Link
+      <Link prefetch={false}
         href="/login"
         className="mt-4 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
@@ -157,7 +157,7 @@ export default function ResetPassword() {
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 p-4">
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center">
-          <Link href="/"><Logo /></Link>
+          <Link prefetch={false} href="/"><Logo /></Link>
         </div>
         <div className="rounded-2xl border bg-card p-8 shadow-card">
           <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>

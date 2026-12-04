@@ -18,7 +18,7 @@ const NavLink = forwardRef<HTMLAnchorElement, NavLinkCompatProps>(
     const resolvedClassName = typeof className === 'function' ? className({ isActive }) : className;
 
     return (
-      <Link
+      <Link prefetch={false}
         ref={ref}
         href={to}
         className={cn(resolvedClassName, isActive && activeClassName)}

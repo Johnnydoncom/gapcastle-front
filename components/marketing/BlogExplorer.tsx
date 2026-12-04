@@ -51,7 +51,7 @@ export function BlogExplorer({ posts, tags }: { posts: readonly BlogPostSummary[
       </div>
 
       {featured && (
-        <Link href={`/blog/${featured.slug}`} className="mt-10 block animate-fade-in-up">
+        <Link prefetch={false} href={`/blog/${featured.slug}`} className="mt-10 block animate-fade-in-up">
           <article className="group grid gap-6 overflow-hidden rounded-3xl border bg-card shadow-card hover-lift md:grid-cols-2">
             <div className={`relative aspect-video bg-gradient-to-br ${featured.color} p-10 md:aspect-auto`}>
               <span className="inline-flex items-center gap-2 rounded-full bg-card/80 px-3 py-1 text-xs font-semibold backdrop-blur"><Tag aria-hidden className="h-3 w-3" />{featured.tag}</span>
@@ -71,7 +71,7 @@ export function BlogExplorer({ posts, tags }: { posts: readonly BlogPostSummary[
 
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {rest.map((post, i) => (
-          <Link key={post.slug} href={`/blog/${post.slug}`} style={{ animationDelay: `${i * 80}ms` }} className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card hover-lift animate-fade-in-up">
+          <Link prefetch={false} key={post.slug} href={`/blog/${post.slug}`} style={{ animationDelay: `${i * 80}ms` }} className="group flex flex-col overflow-hidden rounded-2xl border bg-card shadow-card hover-lift animate-fade-in-up">
             <article className="flex flex-1 flex-col">
               <div className={`relative aspect-video bg-gradient-to-br ${post.color} p-6`}>
                 <span className="inline-flex items-center gap-2 rounded-full bg-card/80 px-3 py-1 text-xs font-semibold backdrop-blur"><Tag aria-hidden className="h-3 w-3" />{post.tag}</span>

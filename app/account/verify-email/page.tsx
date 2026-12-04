@@ -178,7 +178,7 @@ function VerifyEmail() {
 
       <p className="mt-6 border-t pt-4 text-center text-xs text-muted-foreground">
         Wrong email address?{" "}
-        <Link href="/account/support/new" className="font-semibold text-primary hover:underline">Contact support</Link>{" "}
+        <Link prefetch={false} href="/account/support/new" className="font-semibold text-primary hover:underline">Contact support</Link>{" "}
         to change it.
       </p>
     </div>

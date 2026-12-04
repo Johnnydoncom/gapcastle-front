@@ -93,9 +93,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-2">
-          <li><Link href="/" className="hover:text-foreground">Home</Link></li>
+          <li><Link prefetch={false} href="/" className="hover:text-foreground">Home</Link></li>
           <li aria-hidden>/</li>
-          <li><Link href="/blog" className="hover:text-foreground">Blog</Link></li>
+          <li><Link prefetch={false} href="/blog" className="hover:text-foreground">Blog</Link></li>
           <li aria-hidden>/</li>
           <li aria-current="page" className="line-clamp-1 text-foreground">{post.title}</li>
         </ol>
@@ -119,21 +119,21 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       <aside className="mx-auto mt-12 max-w-3xl rounded-2xl border bg-card p-6 shadow-card">
         <h2 className="text-lg font-bold">Want to put this into practice?</h2>
         <p className="mt-2 text-sm text-muted-foreground">Open a free GapCastle account and start saving on every bill today.</p>
-        <Link href="/signup"><Button className="mt-4 gap-2">Get started free <ArrowRight className="h-4 w-4" /></Button></Link>
+        <Link prefetch={false} href="/signup"><Button className="mt-4 gap-2">Get started free <ArrowRight className="h-4 w-4" /></Button></Link>
       </aside>
 
       <section className="mx-auto mt-16 max-w-5xl" aria-labelledby="related-heading">
         <h2 id="related-heading" className="text-2xl font-bold">More from the blog</h2>
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           {related.map((p) => (
-            <Link key={p.slug} href={`/blog/${p.slug}`} className="group rounded-2xl border bg-card p-6 shadow-card hover-lift">
+            <Link prefetch={false} key={p.slug} href={`/blog/${p.slug}`} className="group rounded-2xl border bg-card p-6 shadow-card hover-lift">
               <p className="text-xs font-semibold text-primary">{p.tag}</p>
               <h3 className="mt-2 font-bold leading-tight transition-colors group-hover:text-primary">{p.title}</h3>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{p.excerpt}</p>
             </Link>
           ))}
         </div>
-        <Link href="/blog" className="mt-6 inline-block text-sm font-semibold text-primary hover:underline">← Back to all articles</Link>
+        <Link prefetch={false} href="/blog" className="mt-6 inline-block text-sm font-semibold text-primary hover:underline">← Back to all articles</Link>
       </section>
     </article>
   );

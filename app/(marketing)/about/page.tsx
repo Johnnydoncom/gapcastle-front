@@ -36,6 +36,7 @@ const team = [
   { name: "Chiamaka Eze", role: "Head of Operations", initials: "CE" },
 ];
 
+
 export default function About() {
   return (
     <>
@@ -45,8 +46,8 @@ export default function About() {
         title={<>Bridging the gap between <span className="gradient-text">people and finance</span></>}
         subtitle="We're a Nigerian fintech on a mission to make everyday financial services effortless — from paying your light bill to growing your business."
       >
-        <Link href="/signup"><Button size="lg" className="gap-2 group">Join the journey <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
-        <Link href="/contact"><Button size="lg" variant="outline">Get in touch</Button></Link>
+        <Link prefetch={false} href="/signup"><Button size="lg" className="gap-2 group">Join the journey <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Button></Link>
+        <Link prefetch={false} href="/contact"><Button size="lg" variant="outline">Get in touch</Button></Link>
       </PageHero>
 
       {/* Mission / Vision */}

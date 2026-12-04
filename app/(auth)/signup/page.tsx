@@ -106,7 +106,7 @@ function SignupForm() {
         <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating…" : "Create account"}</Button>
       </form>
       <p className="mt-4 text-center text-sm text-muted-foreground">
-        Already have an account? <Link href="/login" className="font-medium text-primary hover:underline">Sign in</Link>
+        Already have an account? <Link prefetch={false} href="/login" className="font-medium text-primary hover:underline">Sign in</Link>
       </p>
     </>
   );
@@ -116,7 +116,7 @@ export default function Signup() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 p-4">
       <div className="w-full max-w-md">
-        <div className="mb-6 flex justify-center"><Link href="/"><Logo /></Link></div>
+        <div className="mb-6 flex justify-center"><Link prefetch={false} href="/"><Logo /></Link></div>
         <div className="rounded-2xl border bg-card p-8 shadow-card">
           <Suspense fallback={<p className="text-sm text-muted-foreground">Loading…</p>}>
             <SignupForm />

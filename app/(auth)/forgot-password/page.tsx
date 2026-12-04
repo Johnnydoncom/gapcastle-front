@@ -43,7 +43,7 @@ export default function ForgotPassword() {
     <div className="flex min-h-screen items-center justify-center bg-secondary/30 p-4">
       <div className="w-full max-w-md">
         <div className="mb-6 flex justify-center">
-          <Link href="/"><Logo /></Link>
+          <Link prefetch={false} href="/"><Logo /></Link>
         </div>
 
         <div className="rounded-2xl border bg-card p-8 shadow-card">
@@ -67,7 +67,7 @@ export default function ForgotPassword() {
               >
                 Send another link
               </Button>
-              <Link
+              <Link prefetch={false}
                 href="/login"
                 className="mt-3 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
               >
@@ -100,7 +100,7 @@ export default function ForgotPassword() {
                 </Button>
               </form>
 
-              <Link
+              <Link prefetch={false}
                 href="/login"
                 className="mt-4 flex items-center justify-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
               >
